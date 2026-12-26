@@ -127,19 +127,20 @@ ul.assump li{margin:4px 0}
     <label for="tarih">Tarih</label>
     <input id="tarih" type="date">
     <label for="yapiTipi">Yapı tipi</label>
-    <input id="yapiTipi" placeholder="Örn. sanayi sitesi" autocomplete="off">
+    <input id="yapiTipi" placeholder="Örn. fabrika, depo, dükkan, sanayi yapısı" autocomplete="off">
   </section>
 
   <section>
     <h2>Yapı ölçüleri</h2>
-    <button type="button" class="btn" id="ornekDoldur">Örnek ölçüleri doldur (Boğazlıyan, 20 dükkan)</button>
-    <p class="hint">Örnek düğmesi yalnızca ölçüleri doldurur. Fiyat yazmaz. Başlangıçta alanlar boştur.</p>
+    <p class="hint">Her iş için ölçüleri siz yazarsınız. Tek bina, fabrika, depo veya yan yana bölümler olabilir.</p>
+    <label class="switch"><span>Metrajı kendim gireceğim</span><input type="checkbox" id="elleMetraj"></label>
+    <p class="hint">İşaretlerseniz ölçüden metraj çıkarılmaz. Hesaptan sonra her kalemin miktarını siz yazarsınız.</p>
     <label for="duzen">Yapı düzeni</label>
     <select id="duzen">
       <option value="">Seçin</option>
       <option value="tek">Tek bina / fabrika</option>
-      <option value="dukkan1">Dükkanlar, tek sıra</option>
-      <option value="dukkan2">Dükkanlar, iki sıra sırt sırta</option>
+      <option value="dukkan1">Yan yana bölümler, tek sıra</option>
+      <option value="dukkan2">Yan yana bölümler, iki sıra sırt sırta</option>
     </select>
     <label for="blok">Blok sayısı</label>
     <input id="blok" inputmode="decimal" placeholder="Boşsa 1 alınır">
@@ -149,7 +150,7 @@ ul.assump li{margin:4px 0}
       <option value="2">İki sıra, sırt sırta</option>
       <option value="1">Tek sıra</option>
     </select>
-    <label for="siraDukkan" id="siraLabel">Bir sıradaki dükkan / açıklık sayısı</label>
+    <label for="siraDukkan" id="siraLabel">Bir sıradaki bölüm / açıklık sayısı</label>
     <input id="siraDukkan" inputmode="numeric" placeholder="Tek binada boşsa 1 alınır">
     <label for="en" id="enLabel">En (m)</label>
     <input id="en" inputmode="decimal">
@@ -205,19 +206,19 @@ ul.assump li{margin:4px 0}
 
   <section>
     <h2>Kaba metraj kabulleri</h2>
-    <p>Bu hesap kaba teklif içindir. Kesin statik metraj değildir. Kesitler, önceki Boğazlıyan ön tasarımındaki ön kabullerdir.</p>
+    <p>Bu hesap kaba teklif içindir. Kesin statik metraj değildir. Aşağıdaki kesit ve metrajlar genel ön kabuldür, işe göre miktarlar sonuç ekranında elle değiştirilebilir.</p>
     <ul class="assump">
-      <li>Dükkanlar yan yana dizilir. İki sırada sırt sırta yerleşim vardır. Bir sıradaki aks sayısı = dükkan sayısı + 1.</li>
+      <li>Yan yana bölümlerde bir sıradaki aks sayısı = bölüm sayısı + 1. Tek binada açıklık sayısı ayrıca yazılır.</li>
       <li>İki sırada dış kolon K1 iki cephede, mahya kolonu K2 orta aksta, asma kat kolonu K3 iki iç aksta sayılır. Tek sırada mahya kolonu yoktur; asma kat varsa bir iç K3 aksı vardır.</li>
       <li>Asma kat yoksa K3, ST3, asma kat kirişi ve döşemesi sayılmaz.</li>
       <li>Kolon kesitleri ön kabul: K1 50×50, K2 60×60, K3 40×40 cm. Boya soket gömme payı eklenir: K1 için makas altı + 0,65 + 0,85 m, K2 için makas altı + 2,15 + 0,95 m, K3 için asma kat kotu + 0,75 m.</li>
-      <li>Makas: her aks ve her sıra için bir adet, açıklık dükkan boyu kadardır.</li>
-      <li>Aşık aralığı yaklaşık 2,50 m. 15 m derinlikte her çatı yüzeyinde 6 sıra çıkar. Aşık boyu dükkan enidir.</li>
+      <li>Makas: her aks ve her sıra için bir adet.</li>
+      <li>Aşık aralığı yaklaşık 2,50 m alınır.</li>
       <li>Oluk kirişi iki uzun dış saçaktadır.</li>
       <li>Asma kat kirişi 10 m açıklık kabulüyle adet sayılır. Cephe bağ kirişi iki uzun cephededir.</li>
       <li>Bağ hatılı tüm kolon akslarında, boyuna ve enine alınır. Kesit 35×50 cm.</li>
       <li>Saha betonu kapalı zemin alanıdır, kalınlık ön kabul 15 cm. Ön açık alan dahil değildir.</li>
-      <li>Cephe paneli alanı: dış duvarlar, dükkan bölmeleri ve sırt sırta ortak duvar × makas altı yükseklik. Kapı ve pencere boşluğu düşülmez.</li>
+      <li>Cephe paneli alanı: dış duvarlar ve iç bölmeler × makas altı yükseklik. Kapı ve pencere boşluğu düşülmez.</li>
       <li>Çatı paneli, kapalı çatı izdüşümü × eğim katsayısıdır. Saçak payı yoktur.</li>
       <li>Hafriyat: soket çukurları (ST1 2,40×2,40×2,00; ST2 2,80×2,80×2,10; ST3 1,80×1,80×1,90 m), bağ hatılı kazısı 0,50×0,80 m ve saha altı 0,35 m.</li>
       <li>Dilatasyon için önerilen çift kolonlar metraja dahil değildir. Vinç yoktur.</li>
@@ -273,7 +274,7 @@ const GROUPS = [
     {id:"doseme", name:"Asma kat döşemesi", unit:"m²"}
   ]},
   {id:"saha", title:"Saha betonu", items:[
-    {id:"saha", name:"Saha betonu (15 cm ön kabul)", unit:"m²"}
+    {id:"saha", name:"Saha betonu", unit:"m²"}
   ]},
   {id:"cephe", title:"Cephe paneli", items:[
     {id:"cephe", name:"Cephe ve bölme paneli", unit:"m²"}
@@ -437,6 +438,15 @@ function setLogo(src){
 function readInputs(){
   const err = [];
   const notes = [];
+  if($("elleMetraj") && $("elleMetraj").checked){
+    const kar = parseNum($("kar").value);
+    const isk = parseNum($("iskonto").value);
+    const kdv = parseNum($("kdv").value);
+    if(kar == null) notes.push("Kâr oranı boş bırakıldığı için %0 alındı.");
+    if(isk == null) notes.push("İskonto boş bırakıldığı için %0 alındı.");
+    if(kdv == null) notes.push("KDV oranı boş bırakıldığı için %0 alındı.");
+    return {err, notes, elle:true, duzen:"elle", tek:false, blok:1, rows:1, n:1, en:0, boy:0, h:0, asma:false, asmaAlan:0, asmaH:0, egim:10, km:0, sefer:1, kar: kar||0, isk: isk||0, kdv: kdv||0};
+  }
   const duzen = $("duzen") ? $("duzen").value : "";
   let blok = parseNum($("blok").value);
   if(blok == null){ blok = 1; notes.push("Blok sayısı boş bırakıldığı için 1 alındı."); }
@@ -454,7 +464,7 @@ function readInputs(){
   const tek = duzen === "tek";
   if(duzen === "dukkan2") rows = 2;
   else if(duzen === "dukkan1" || tek) rows = 1;
-  else err.push("Yapı düzenini seçin: tek bina / fabrika, tek sıra dükkan veya iki sıra dükkan.");
+  else err.push("Yapı düzenini seçin: tek bina / fabrika, yan yana bölümler tek sıra veya iki sıra.");
   if(!(blok > 0)) err.push("Blok sayısı sıfırdan büyük olmalı.");
   if(tek){
     if(n == null){ n = 1; notes.push("Açıklık sayısı boş bırakıldığı için 1 alındı."); }
@@ -468,9 +478,9 @@ function readInputs(){
     }
     if(asma === "var" && asmaAlan > 0 && n > 0) asmaAlan = asmaAlan / n;
   } else {
-    if(!(n > 0) || Math.round(n) !== n) err.push("Bir sıradaki dükkan sayısını tam sayı yazın.");
-    if(!(en > 0)) err.push("Dükkan enini yazın.");
-    if(!(boy > 0)) err.push("Dükkan boyunu yazın.");
+    if(!(n > 0) || Math.round(n) !== n) err.push("Bir sıradaki bölüm sayısını tam sayı yazın.");
+    if(!(en > 0)) err.push("En ölçüsünü yazın.");
+    if(!(boy > 0)) err.push("Boy ölçüsünü yazın.");
   }
   if(!(h > 0)) err.push("Makas altı yüksekliği yazın.");
   if(asma !== "var" && asma !== "yok"){
@@ -480,7 +490,7 @@ function readInputs(){
   if(asma === "var"){
     if(!(asmaAlan > 0)) err.push("Asma kat alanını yazın.");
     if(!(asmaH > 0)) err.push("Asma kat yüksekliğini yazın.");
-    if(!tek && asmaAlan > 0 && en > 0 && boy > 0 && asmaAlan / en >= boy) err.push("Asma kat alanı, dükkan tabanından küçük olmalı.");
+    if(!tek && asmaAlan > 0 && en > 0 && boy > 0 && asmaAlan / en >= boy) err.push("Asma kat alanı, bölüm tabanından küçük olmalı.");
     if(tek && asmaAlan > 0 && en > 0 && boy > 0 && asmaAlan >= en * boy) err.push("Asma kat alanı, bina tabanından küçük olmalı.");
   }
   if(egim == null){ egim = 10; notes.push("Çatı eğimi boş bırakıldığı için standart %10 alındı."); }
@@ -564,6 +574,26 @@ function quantities(p){
 let lastLines = [];
 let lastMeta = null;
 
+function buildManualLines(){
+  const lines = [];
+  for(const g of GROUPS){
+    if(!$("inc_"+g.id).checked) continue;
+    for(const it of g.items){
+      const price = parseNum($("p_"+it.id).value);
+      lines.push({group:g.title, id:it.id, name:it.name, unit:it.unit, qty:0, price, missing: price == null});
+    }
+  }
+  for(const d of document.querySelectorAll(".extra")){
+    if(!d.querySelector(".xinc").checked) continue;
+    const name = d.querySelector(".xname").value.trim() || "Diğer kalem";
+    const qty = parseNum(d.querySelector(".xqty").value);
+    const unit = d.querySelector(".xunit").value.trim() || "";
+    const price = parseNum(d.querySelector(".xprice").value);
+    lines.push({group:"Diğer", id:"extra", name, unit, qty: qty||0, price, missing: price == null || qty == null});
+  }
+  return lines;
+}
+
 function buildLines(q){
   const lines = [];
   for(const g of GROUPS){
@@ -633,7 +663,7 @@ function renderResult(lines, p, t, q){
   let warn = "";
   if(missing.length) warn += `<div class="warn">Birim fiyatı girilmemiş kalemler toplama katılmadı: ${missing.map(escapeHtml).join(", ")}. Fiyatı yazıp yeniden hesaplayın.</div>`;
   if(p.notes.length) warn += `<div class="warn">${p.notes.map(escapeHtml).join(" ")}</div>`;
-  warn += `<div class="ok">Kaba tekliftir. Kesin statik metraj değildir. Dükkan sayısı: ${fmt(q.shops,0)}. Zemin: ${fmt(q.zemin)} m². Asma kat: ${fmt(q.asmaTop)} m².</div>`;
+  warn += `<div class="ok">Kaba tekliftir. Kesin statik metraj değildir. Bölüm / açıklık sayısı: ${fmt(q.shops,0)}. Zemin: ${fmt(q.zemin)} m². Asma kat: ${fmt(q.asmaTop)} m².</div>`;
   $("uyari").innerHTML = warn;
   $("mektup").textContent = letterText(lines, p, t, q);
   $("sonuc").classList.remove("hidden");
@@ -674,18 +704,22 @@ function letterText(lines, p, t, q){
   out.push(`${yerCumle}${tipCumle} işiniz için kaba fiyat teklifimizi sunarız.`);
   out.push("");
   out.push("İşin kapsamı:");
-  if(p.tek){
+  if(p.elle){
+    out.push("- Metrajlar teklif veren tarafından girilmiştir.");
+  } else if(p.tek){
     out.push(`- Tek bina / fabrika`);
     out.push(`- Bina ölçüsü: ${fmt(p.boy)} m × ${fmt(p.en * p.n)} m`);
     out.push(`- Açıklık sayısı: ${fmt(p.n,0)}`);
   } else {
-    out.push(`- ${fmt(q.shops,0)} dükkan / açıklık`);
-    out.push(`- Dükkan ölçüsü: ${fmt(p.en)} m × ${fmt(p.boy)} m`);
+    out.push(`- ${fmt(q.shops,0)} bölüm / açıklık`);
+    out.push(`- Bölüm ölçüsü: ${fmt(p.en)} m × ${fmt(p.boy)} m`);
     out.push(`- Yerleşim: ${p.rows === 2 ? "iki sıra, sırt sırta" : "tek sıra"}`);
   }
-  out.push(`- Makas altı yükseklik: ${fmt(p.h)} m`);
-  out.push(p.asma ? (p.tek ? `- Asma kat: var, toplam ${fmt(q.asmaTop)} m², kot ${fmt(p.asmaH)} m` : `- Asma kat: var, dükkan başına ${fmt(p.asmaAlan)} m², kot ${fmt(p.asmaH)} m`) : "- Asma kat: yok");
-  out.push(`- Blok sayısı: ${fmt(p.blok,0)}`);
+  if(!p.elle){
+    out.push(`- Makas altı yükseklik: ${fmt(p.h)} m`);
+    out.push(p.asma ? (p.tek ? `- Asma kat: var, toplam ${fmt(q.asmaTop)} m², kot ${fmt(p.asmaH)} m` : `- Asma kat: var, bölüm başına ${fmt(p.asmaAlan)} m², kot ${fmt(p.asmaH)} m`) : "- Asma kat: yok");
+    out.push(`- Blok sayısı: ${fmt(p.blok,0)}`);
+  }
   out.push("");
   out.push("Dahil olan kalemler:");
   if(groups.length) groups.forEach(g => out.push("- " + g));
@@ -732,9 +766,9 @@ function hesaplaIc(){
     return;
   }
   box.style.display = "none";
-  const q = quantities(p);
+  const q = p.elle ? {shops:0, zemin:0, asmaTop:0, kapali:0} : quantities(p);
   p.kapali = q.kapali;
-  const lines = buildLines(q);
+  const lines = p.elle ? buildManualLines() : buildLines(q);
   const t = totalsOf(lines, p);
   lastLines = lines;
   lastMeta = {p, q};
@@ -784,30 +818,13 @@ $("logoFile").onchange = (e) => {
   r.readAsDataURL(f);
 };
 $("logoReset").onclick = () => { setLogo(LOGO); saveFirma(); };
-$("ornekDoldur").onclick = () => {
-  $("ililce").value = "Yozgat / Boğazlıyan";
-  $("yapiTipi").value = "Sanayi sitesi";
-  $("duzen").value = "dukkan2";
-  duzenDegisti();
-  $("blok").value = "1";
-  $("yerlesim").value = "2";
-  $("siraDukkan").value = "10";
-  $("en").value = "10";
-  $("boy").value = "15";
-  $("hMakas").value = "8,5";
-  $("asma").value = "var";
-  $("asmaAlan").value = "50";
-  $("asmaH").value = "4,5";
-  $("egim").value = "10";
-};
-
 function duzenDegisti(){
   const d = $("duzen").value;
   const tek = d === "tek";
-  $("siraLabel").textContent = tek ? "Uzunluk boyunca açıklık sayısı" : "Bir sıradaki dükkan / açıklık sayısı";
-  $("enLabel").textContent = tek ? "Bina eni (m)" : "Dükkan eni, yan yana genişlik (m)";
-  $("boyLabel").textContent = tek ? "Bina boyu (m)" : "Dükkan boyu, ön-arka derinlik (m)";
-  $("asmaAlanLabel").textContent = tek ? "Asma kat alanı, toplam (m²)" : "Bir dükkandaki asma kat alanı (m²)";
+  $("siraLabel").textContent = tek ? "Uzunluk boyunca açıklık sayısı" : "Bir sıradaki bölüm / açıklık sayısı";
+  $("enLabel").textContent = tek ? "Bina eni (m)" : "Bölüm eni, yan yana genişlik (m)";
+  $("boyLabel").textContent = tek ? "Bina boyu (m)" : "Bölüm boyu, ön-arka derinlik (m)";
+  $("asmaAlanLabel").textContent = tek ? "Asma kat alanı, toplam (m²)" : "Bir bölümdeki asma kat alanı (m²)";
 }
 if($("duzen")) $("duzen").onchange = duzenDegisti;
 $("hesapla").onclick = hesapla;
