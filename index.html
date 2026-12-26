@@ -73,6 +73,10 @@ ul.assump li{margin:4px 0}
   .printonly{display:block !important}
   input,select,textarea{background:#fff;border:0;padding:0;min-height:0}
 }
+
+details.fold{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+details.fold>summary{font-weight:800;cursor:pointer;color:var(--brand)}
+details.fold section{border:0;padding:8px 0 0;margin:0;background:transparent}
 </style>
 </head>
 <body>
@@ -85,6 +89,7 @@ ul.assump li{margin:4px 0}
   <h1>Kaba Teklif</h1>
 </header>
 <main>
+  <details class="fold"><summary>Firma bilgileri</summary>
   <section id="firmaSec">
     <h2>Firma bilgileri</h2>
     <p class="hint">Siteden alınan bilgiler dolu gelir, değiştirebilirsiniz. Logo gömülüdür; isterseniz başka logo yükleyin.</p>
@@ -112,12 +117,14 @@ ul.assump li{margin:4px 0}
     <p class="hint">Çalışma saatleri: 09:00–17:00. 2023'te Boğazlıyan Fuat Oktay OSB'de kurulmuş, anahtar teslim endüstriyel prefabrik yapılar.</p>
     <button type="button" class="btn" id="saveFirma">Firma bilgilerini kaydet</button>
   </section>
+  </details>
 
   <section>
     <h2>Müşteri bilgileri</h2>
     <p class="hint">Bu alanlar boş başlar. Siz yazarsınız.</p>
     <label for="musteri">Müşteri adı</label>
     <input id="musteri" autocomplete="off">
+    <details class="fold"><summary>Diğer müşteri bilgileri</summary>
     <label for="musteriTel">Müşteri telefonu</label>
     <input id="musteriTel" inputmode="tel" autocomplete="off">
     <label for="ililce">İl / ilçe</label>
@@ -128,13 +135,12 @@ ul.assump li{margin:4px 0}
     <input id="tarih" type="date">
     <label for="yapiTipi">Yapı tipi</label>
     <input id="yapiTipi" placeholder="Örn. fabrika, depo, dükkan, sanayi yapısı" autocomplete="off">
+    </details>
   </section>
 
   <section>
     <h2>Yapı ölçüleri</h2>
     <p class="hint">Her iş için ölçüleri siz yazarsınız. Tek bina, fabrika, depo veya yan yana bölümler olabilir.</p>
-    <label class="switch"><span>Metrajı kendim gireceğim</span><input type="checkbox" id="elleMetraj"></label>
-    <p class="hint">İşaretlerseniz ölçüden metraj çıkarılmaz. Hesaptan sonra her kalemin miktarını siz yazarsınız.</p>
     <label for="duzen">Yapı düzeni</label>
     <select id="duzen">
       <option value="">Seçin</option>
@@ -142,7 +148,7 @@ ul.assump li{margin:4px 0}
       <option value="dukkan1">Yan yana bölümler, tek sıra</option>
       <option value="dukkan2">Yan yana bölümler, iki sıra sırt sırta</option>
     </select>
-    <label for="blok">Blok sayısı</label>
+    <div id="bolumAlan"><label for="blok">Blok sayısı</label>
     <input id="blok" inputmode="decimal" placeholder="Boşsa 1 alınır">
     <label for="yerlesim" id="yerlesimLabel" hidden style="display:none">Yerleşim</label>
     <select id="yerlesim" hidden>
@@ -152,6 +158,7 @@ ul.assump li{margin:4px 0}
     </select>
     <label for="siraDukkan" id="siraLabel">Bir sıradaki bölüm / açıklık sayısı</label>
     <input id="siraDukkan" inputmode="numeric" placeholder="Tek binada boşsa 1 alınır">
+    </div>
     <label for="en" id="enLabel">En (m)</label>
     <input id="en" inputmode="decimal">
     <label for="boy" id="boyLabel">Boy (m)</label>
@@ -164,18 +171,26 @@ ul.assump li{margin:4px 0}
       <option value="var">Var</option>
       <option value="yok">Yok</option>
     </select>
-    <label for="asmaAlan" id="asmaAlanLabel">Asma kat alanı (m²)</label>
+    <div id="asmaAlanKutu"><label for="asmaAlan" id="asmaAlanLabel">Asma kat alanı (m²)</label>
     <input id="asmaAlan" inputmode="decimal">
     <label for="asmaH">Asma kat yüksekliği (m)</label>
-    <input id="asmaH" inputmode="decimal">
+    <input id="asmaH" inputmode="decimal" placeholder="Boşsa 4,5 m alınır">
+    </div>
+    <label for="kar">Kâr oranı (%)</label>
+    <input id="kar" inputmode="decimal" placeholder="Bu teklif için kâr oranını yazın">
+    <details class="fold"><summary>Nadiren değişen ayarlar</summary>
+    <label class="switch"><span>Metrajı kendim gireceğim</span><input type="checkbox" id="elleMetraj"></label>
+    <p class="hint">İşaretlerseniz ölçüden metraj çıkarılmaz. Hesaptan sonra her kalemin miktarını siz yazarsınız.</p>
     <label for="egim">Çatı eğimi (%)</label>
     <input id="egim" inputmode="decimal" placeholder="Boşsa standart %10 alınır">
     <label for="nakliyeKm">Nakliye mesafesi (km)</label>
     <input id="nakliyeKm" inputmode="decimal">
     <label for="sefer">Nakliye sefer sayısı</label>
     <input id="sefer" inputmode="decimal" placeholder="Boşsa 1 sefer alınır">
+    </details>
   </section>
 
+  <details class="fold"><summary>Birim fiyatlar ve kapsam</summary>
   <section>
     <h2>Kapsam ve birim fiyatlar</h2>
     <p class="hint">Birim fiyatlar boştur. Kendi fiyatınızı yazın. Örnek rakam yoktur. Kaydederseniz bu telefonda kalır.</p>
@@ -189,11 +204,11 @@ ul.assump li{margin:4px 0}
     </div>
     <p class="hint" id="priceStatus"></p>
   </section>
+  </details>
 
+  <details class="fold"><summary>İskonto, KDV ve şartlar</summary>
   <section>
-    <h2>Kâr, iskonto, KDV ve şartlar</h2>
-    <label for="kar">Kâr oranı (%)</label>
-    <input id="kar" inputmode="decimal">
+    <h2>İskonto, KDV ve şartlar</h2>
     <label for="iskonto">İskonto oranı (%)</label>
     <input id="iskonto" inputmode="decimal">
     <label for="kdv">KDV oranı (%)</label>
@@ -202,8 +217,12 @@ ul.assump li{margin:4px 0}
     <input id="gecerlilik" inputmode="numeric">
     <label for="sartlar">Kısa şartlar</label>
     <textarea id="sartlar" placeholder="Ödeme, süre, dahil olmayan işler gibi şartları yazın"></textarea>
+    <button type="button" class="btn" id="saveAyar">Bu ayarları kaydet</button>
+    <p class="hint" id="ayarStatus"></p>
   </section>
+  </details>
 
+  <details class="fold"><summary>Kaba metraj kabulleri</summary>
   <section>
     <h2>Kaba metraj kabulleri</h2>
     <p>Bu hesap kaba teklif içindir. Kesin statik metraj değildir. Aşağıdaki kesit ve metrajlar genel ön kabuldür, işe göre miktarlar sonuç ekranında elle değiştirilebilir.</p>
@@ -225,6 +244,7 @@ ul.assump li{margin:4px 0}
       <li>Montaj miktarı kapalı inşaat alanıdır: zemin + asma kat.</li>
     </ul>
   </section>
+  </details>
 
 
   <section id="sonuc" class="hidden">
@@ -442,7 +462,7 @@ function readInputs(){
     const kar = parseNum($("kar").value);
     const isk = parseNum($("iskonto").value);
     const kdv = parseNum($("kdv").value);
-    if(kar == null) notes.push("Kâr oranı boş bırakıldığı için %0 alındı.");
+    if(kar == null) err.push("Kâr oranını yazın.");
     if(isk == null) notes.push("İskonto boş bırakıldığı için %0 alındı.");
     if(kdv == null) notes.push("KDV oranı boş bırakıldığı için %0 alındı.");
     return {err, notes, elle:true, duzen:"elle", tek:false, blok:1, rows:1, n:1, en:0, boy:0, h:0, asma:false, asmaAlan:0, asmaH:0, egim:10, km:0, sefer:1, kar: kar||0, isk: isk||0, kdv: kdv||0};
@@ -457,7 +477,7 @@ function readInputs(){
   const h = parseNum($("hMakas").value);
   let asma = $("asma").value;
   let asmaAlan = parseNum($("asmaAlan").value);
-  const asmaH = parseNum($("asmaH").value);
+  let asmaH = parseNum($("asmaH").value);
   let egim = parseNum($("egim").value);
   const km = parseNum($("nakliyeKm").value);
   let sefer = parseNum($("sefer").value);
@@ -489,7 +509,8 @@ function readInputs(){
   }
   if(asma === "var"){
     if(!(asmaAlan > 0)) err.push("Asma kat alanını yazın.");
-    if(!(asmaH > 0)) err.push("Asma kat yüksekliğini yazın.");
+    if(asmaH == null){ asmaH = 4.5; notes.push("Asma kat yüksekliği boş bırakıldığı için 4,5 m alındı."); }
+    if(!(asmaH > 0)) err.push("Asma kat yüksekliği sıfırdan büyük olmalı.");
     if(!tek && asmaAlan > 0 && en > 0 && boy > 0 && asmaAlan / en >= boy) err.push("Asma kat alanı, bölüm tabanından küçük olmalı.");
     if(tek && asmaAlan > 0 && en > 0 && boy > 0 && asmaAlan >= en * boy) err.push("Asma kat alanı, bina tabanından küçük olmalı.");
   }
@@ -505,7 +526,7 @@ function readInputs(){
   const kar = parseNum($("kar").value);
   const isk = parseNum($("iskonto").value);
   const kdv = parseNum($("kdv").value);
-  if(kar == null) notes.push("Kâr oranı boş bırakıldığı için %0 alındı.");
+  if(kar == null) err.push("Kâr oranını yazın.");
   if(isk == null) notes.push("İskonto boş bırakıldığı için %0 alındı.");
   if(kdv == null) notes.push("KDV oranı boş bırakıldığı için %0 alındı.");
   return {err, notes, duzen, tek, blok, rows, n, en, boy, h, asma: asma==="var", asmaAlan: asmaAlan||0, asmaH: asmaH||0, egim, km: km||0, sefer: sefer||1, kar: kar||0, isk: isk||0, kdv: kdv||0};
@@ -825,8 +846,42 @@ function duzenDegisti(){
   $("enLabel").textContent = tek ? "Bina eni (m)" : "Bölüm eni, yan yana genişlik (m)";
   $("boyLabel").textContent = tek ? "Bina boyu (m)" : "Bölüm boyu, ön-arka derinlik (m)";
   $("asmaAlanLabel").textContent = tek ? "Asma kat alanı, toplam (m²)" : "Bir bölümdeki asma kat alanı (m²)";
+  const bolum = $("bolumAlan");
+  if(bolum) bolum.style.display = (d === "dukkan1" || d === "dukkan2") ? "block" : "none";
+}
+function asmaDegisti(){
+  const box = $("asmaAlanKutu");
+  if(box) box.style.display = $("asma").value === "var" ? "block" : "none";
 }
 if($("duzen")) $("duzen").onchange = duzenDegisti;
+if($("asma")) $("asma").onchange = asmaDegisti;
+duzenDegisti();
+asmaDegisti();
+
+function ayarKaydet(){
+  const data = {
+    iskonto: $("iskonto").value,
+    kdv: $("kdv").value,
+    gecerlilik: $("gecerlilik").value,
+    sartlar: $("sartlar").value,
+    egim: $("egim").value
+  };
+  localStorage.setItem("bozok_ayarlar", JSON.stringify(data));
+  $("ayarStatus").textContent = "Ayarlar bu telefonda kaydedildi.";
+}
+function ayarYukle(){
+  try{
+    const data = JSON.parse(localStorage.getItem("bozok_ayarlar") || "null");
+    if(!data) return;
+    if(data.iskonto != null) $("iskonto").value = data.iskonto;
+    if(data.kdv != null) $("kdv").value = data.kdv;
+    if(data.gecerlilik != null) $("gecerlilik").value = data.gecerlilik;
+    if(data.sartlar != null) $("sartlar").value = data.sartlar;
+    if(data.egim != null) $("egim").value = data.egim;
+  }catch(e){}
+}
+ayarYukle();
+if($("saveAyar")) $("saveAyar").onclick = ayarKaydet;
 $("hesapla").onclick = hesapla;
 $("yenile").onclick = yenile;
 $("yazdir").onclick = () => window.print();
