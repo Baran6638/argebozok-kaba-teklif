@@ -240,6 +240,25 @@ table.ozetTablo th,table.ozetTablo td{border:1px solid var(--line);padding:6px;t
 table.ozetTablo th{background:#eef3f8}
 @media print{ body.print-sozlesme #ekranTeklif{display:none !important} body.print-sozlesme #ekranSozlesme{display:block !important} body.print-sozlesme #ekranSozlesme > section:not(#sozlesmeSonuc){display:none !important} body.print-sozlesme #sozlesmeSonuc > h2{display:none !important} body:not(.print-sozlesme) #ekranSozlesme{display:none !important} body:not(.print-sozlesme) #sonuc > h2, body:not(.print-sozlesme) #tablo, body:not(.print-sozlesme) #totals, body:not(.print-sozlesme) #uyari, body:not(.print-sozlesme) #ozetYerlesim{display:none !important} }
 @media (max-width:520px){ .docSayfa .doc table.veri{min-width:500px} .docSayfa .doc table.docInfo{min-width:0} }
+
+/* Kayıtlı teklifler */
+nav.tabs button{font-size:15px;padding:10px 6px}
+.kayitBanner{border-radius:14px;padding:12px;margin:0 0 12px;background:#eef3fb;border:1px solid #c5d6ea;color:var(--brand);display:flex;flex-direction:column;gap:8px}
+.kayitBanner strong{font-size:16px}
+.kayitBanner .actions{margin-top:2px}
+.kayitBanner button{min-height:44px;padding:8px 12px}
+.maliyetNot{border-radius:12px;padding:10px 12px;background:var(--warnbg);color:var(--warn);border:1px solid #f0d3a8;font-size:14.5px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.maliyetNot button{min-height:42px;padding:8px 12px}
+.kayitKart{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:#fbfdff}
+.kayitKart .ad{font-weight:800;font-size:16.5px;color:var(--brand)}
+.kayitKart .alt{color:var(--muted);font-size:13.5px;margin-top:2px}
+.kayitKart .satir{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:14.5px}
+.kayitKart .tutar{font-weight:800;font-size:17px;white-space:nowrap}
+.kayitKart .actions button{min-height:44px;padding:8px 10px}
+.kayitBos{color:var(--muted);text-align:center;padding:18px 8px}
+#kayitDurum:empty{display:none}
+@media (max-width:420px){ nav.tabs{gap:6px} nav.tabs button{font-size:13px;padding:8px 3px} }
+@media print{ #ekranKayitli,#kayitBanner{display:none !important} }
 </style>
 </head>
 <body>
@@ -254,12 +273,14 @@ table.ozetTablo th{background:#eef3f8}
 <nav class="tabs noprint" aria-label="Ekranlar">
   <button type="button" id="tabTeklif" class="aktif">Teklif hazırla</button>
   <button type="button" id="tabMaliyet">Maliyetler</button>
+  <button type="button" id="tabKayitli">Kayıtlı teklifler</button>
 </nav>
 
 <main>
 <!-- ================= TEKLİF EKRANI ================= -->
 <div id="ekranTeklif">
   <div id="maliyetDurum" class="durumKutu eksik"></div>
+  <div id="kayitBanner" class="kayitBanner hidden noprint" aria-live="polite"></div>
 
   <div id="girisBolum">
   <section>
@@ -353,8 +374,29 @@ table.ozetTablo th{background:#eef3f8}
       <button type="button" class="btn primary" id="yazdir">Yazdır</button>
     </div>
     <p class="hint noprint" id="teklifDurum"></p>
+    <div class="actions noprint" id="kayitAksiyon">
+      <button type="button" class="btn primary" id="teklifKaydetBtn">Teklifi kaydet</button>
+      <button type="button" class="btn primary hidden" id="kayitGuncelleBtn">Kaydı güncelle</button>
+      <button type="button" class="btn hidden" id="kayitYeniBtn">Yeni teklif olarak kaydet</button>
+    </div>
+    <p class="hint noprint" id="kayitDurum" aria-live="polite"></p>
     <button type="button" class="btn primary noprint wide sozBtn" id="sozlesmeyeGec">Sözleşme aşamasına geç</button>
     <button type="button" class="btn noprint wide" id="yeniTeklif" style="margin-top:10px">Yeni teklif</button>
+  </section>
+</div>
+
+<!-- ================= KAYITLI TEKLİFLER ================= -->
+<div id="ekranKayitli" class="hidden">
+  <section>
+    <h2>Kayıtlı teklifler</h2>
+    <p class="hint">Kaydettiğiniz teklifler bu cihazda saklanır. Bir teklifi açıp değiştirebilir veya sözleşmeye çevirebilirsiniz.</p>
+    <div id="kayitAraKutu">
+      <label for="kayitAra">Ara</label>
+      <input id="kayitAra" type="search" autocomplete="off" placeholder="Müşteri adı, firma, telefon veya teklif no">
+    </div>
+    <p class="hint" id="kayitListeDurum" aria-live="polite"></p>
+    <div id="kayitListe" style="margin-top:10px"></div>
+    <button type="button" class="btn wide" id="kayitYeniTeklif" style="margin-top:6px">Yeni teklif başlat</button>
   </section>
 </div>
 
@@ -627,6 +669,8 @@ function ekranGoster(ad){
   $("ekranTeklif").classList.toggle("hidden", ad !== "teklif");
   $("ekranMaliyet").classList.toggle("hidden", ad !== "maliyet");
   $("ekranSozlesme").classList.toggle("hidden", ad !== "sozlesme");
+  $("ekranKayitli").classList.add("hidden");
+  $("tabKayitli").classList.remove("aktif");
   $("tabTeklif").classList.toggle("aktif", ad === "teklif");
   $("tabMaliyet").classList.toggle("aktif", ad === "maliyet");
   $("altBar").classList.toggle("hidden", ad !== "teklif");
@@ -701,6 +745,7 @@ function maliyetKaydet(){
   try{ localStorage.setItem(KEY_MALIYET, JSON.stringify(collectMaliyet())); $("maliyetStatus").textContent = "Maliyetler bu telefonda kaydedildi."; }
   catch(e){ $("maliyetStatus").textContent = "Kaydedilemedi: " + e.message; }
   maliyetDurumGuncelle();
+  kayitBannerGuncelle();
 }
 function maliyetYukle(){
   try{ applyMaliyet(JSON.parse(localStorage.getItem(KEY_MALIYET) || "null")); }catch(e){}
@@ -764,26 +809,26 @@ function hesapla(){
   const dahil = HIZMET.filter(h => $("inc_" + h.id).checked);
   if(duvarSec){
     const id = duvarSec === "1.5" ? "duvar15" : "duvar20";
-    if(maliyetDeger(id) == null){ hatalar.push("Gezen duvar " + (duvarSec === "1.5" ? "1,5" : "2") + " m maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; }
+    if(maliyetHesapDeger(id) == null){ hatalar.push("Gezen duvar " + (duvarSec === "1.5" ? "1,5" : "2") + " m maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; }
   }
   if(kolonSec){
     const id = kolonSec === "2" ? "kolon20" : "kolon25";
-    if(maliyetDeger(id) == null){ hatalar.push("Kolon " + (kolonSec === "2" ? "2" : "2,5") + " m maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; }
+    if(maliyetHesapDeger(id) == null){ hatalar.push("Kolon " + (kolonSec === "2" ? "2" : "2,5") + " m maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; }
   }
-  dahil.forEach(h => { if(maliyetDeger(h.id) == null){ hatalar.push(h.ad + " maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; } });
+  dahil.forEach(h => { if(maliyetHesapDeger(h.id) == null){ hatalar.push(h.ad + " maliyeti girilmemiş. Maliyetler ekranından girin."); maliyetEksik = true; } });
 
   if(hatalar.length){ gosterHata(hatalar, maliyetEksik); $("sonuc").classList.add("hidden"); return; }
   gosterHata([], false);
 
-  const duvarM = maliyetDeger(duvarSec === "1.5" ? "duvar15" : "duvar20");
-  const kolonM = maliyetDeger(kolonSec === "2" ? "kolon20" : "kolon25");
+  const duvarM = maliyetHesapDeger(duvarSec === "1.5" ? "duvar15" : "duvar20");
+  const kolonM = maliyetHesapDeger(kolonSec === "2" ? "kolon20" : "kolon25");
   const lines = [];
   lines.push({ad:"Gezen duvar " + (duvarSec === "1.5" ? "1,5" : "2") + " m (4,00 m)", miktar:y.n, birim:"adet", maliyet:duvarM, grup:"Gezen duvar ve kolon"});
   if(y.parca) lines.push({ad:"Parça gezen duvar " + (duvarSec === "1.5" ? "1,5" : "2") + " m (" + fmt(y.r) + " m)", miktar:1, birim:"adet", maliyet:duvarM * y.r / DUVAR_BOY, grup:"Gezen duvar ve kolon", parca:true});
   lines.push({ad:"Kolon " + (kolonSec === "2" ? "2" : "2,5") + " m (0,30 m)", miktar:y.kolon, birim:"adet", maliyet:kolonM, grup:"Gezen duvar ve kolon"});
   dahil.forEach(h => {
-    const m = maliyetDeger(h.id);
-    if(birimSec === "m") lines.push({ad:h.ad, miktar:P, birim:"m", maliyet:m, grup:"Hizmetler"});
+    const m = maliyetHesapDeger(h.id);
+    if(maliyetHesapBirim() === "m") lines.push({ad:h.ad, miktar:P, birim:"m", maliyet:m, grup:"Hizmetler"});
     else lines.push({ad:h.ad, miktar:1, birim:"iş", maliyet:m, grup:"Hizmetler"});
   });
   let ara = 0;
@@ -794,12 +839,14 @@ function hesapla(){
   const matrah = satis - iskT;
   const kdvT = matrah * kdv / 100;
   const genel = matrah + kdvT;
-  const p = {musteri, mb:mBilgi, P, y, duvarSec, kolonSec, kar, isk, kdv, dahil: dahil.map(h => h.id), birim: birimSec,
+  const p = {musteri, mb:mBilgi, P, y, duvarSec, kolonSec, kar, isk, kdv, dahil: dahil.map(h => h.id), birim: maliyetHesapBirim(),
     tarih:$("tarih").value, no:$("teklifNo").value.trim(), yer:$("yer").value.trim(), tel:$("musteriTel").value.trim(),
     gun:$("gecerlilik").value.trim(), sart:$("sartlar").value.trim()};
   const t = {ara, karT, satis, iskT, matrah, kdvT, genel};
   son = {p, t, lines};
   renderSonuc();
+  kayitBannerGuncelle();
+  $("kayitDurum").textContent = "";
 }
 $("hesaplaBtn").onclick = hesapla;
 
@@ -877,7 +924,6 @@ function teklifHtml(){
   h.push('<tr><td>KDV hariç tutar</td><td class="r">' + money(t.matrah) + '</td></tr>');
   if(p.kdv) h.push('<tr><td>KDV (%' + fmtKisa(p.kdv) + ')</td><td class="r">' + money(t.kdvT) + '</td></tr>');
   h.push('<tr class="genel"><td>' + (p.kdv ? 'Genel toplam (KDV dahil)' : 'Genel toplam') + '</td><td class="r">' + money(t.genel) + '</td></tr>');
-  h.push('<tr class="alt"><td>Metre fiyatı (' + fmt(p.P) + ' m)</td><td class="r">' + money(t.genel / p.P) + '</td></tr>');
   h.push('</table></div>');
 
   const gun = p.gun || "15";
@@ -1702,9 +1748,294 @@ async function sozlesmePdfIndir(){
 $("szWord").onclick = sozlesmeWordIndir;
 $("szPdf").onclick = sozlesmePdfIndir;
 
+/* ---------- Kayıtlı teklifler ---------- */
+const KEY_TEKLIFLER = "argebozok_gezen_duvar_teklifler_v1";
+let acikKayitId = null;      // şu an düzenlenen kayıtlı teklifin id'si
+let maliyetKaynak = null;    // kayıtlı teklifin maliyet anlık görüntüsü (null = güncel maliyetler)
+let kayitMesaj = "";
+
+const TEKLIF_ALANLARI = ["musteri","soyad","firmaAdi","tc","musteriTel","adres","vkn","vergiDairesi",
+  "cevre","kar","iskonto","kdv","yer","teklifNo","tarih","gecerlilik","sartlar"];
+const SOZLESME_ALANLARI = ["szAd","szSoyad","szAlici","szTc","szTel","szAliciAdres","szVkn","szVergiDairesi",
+  "szNo","szTarih","szYer","szOdeme","szOdemeOzel","szTeslim","szOzel"];
+
+function maliyetHesapDeger(id){
+  if(maliyetKaynak) return parseNum(maliyetKaynak[id]);
+  return maliyetDeger(id);
+}
+function maliyetHesapBirim(){
+  if(maliyetKaynak) return maliyetKaynak.birim === "m" ? "m" : "is";
+  return birimSec;
+}
+function maliyetAnlikGoruntu(){
+  if(maliyetKaynak) return JSON.parse(JSON.stringify(maliyetKaynak));
+  return collectMaliyet();
+}
+function maliyetFarkliMi(){
+  if(!maliyetKaynak) return false;
+  const g = collectMaliyet();
+  if((maliyetKaynak.birim === "m" ? "m" : "is") !== (g.birim === "m" ? "m" : "is")) return true;
+  return MALIYET_ALAN.some(id => {
+    const a = parseNum(maliyetKaynak[id]), b = parseNum(g[id]);
+    if(a == null && b == null) return false;
+    if(a == null || b == null) return true;
+    return Math.abs(a - b) > 1e-9;
+  });
+}
+
+function teklifleriOku(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY_TEKLIFLER) || "[]");
+    return Array.isArray(d) ? d.filter(x => x && x.id) : [];
+  }catch(e){ return []; }
+}
+function teklifleriYaz(list){
+  localStorage.setItem(KEY_TEKLIFLER, JSON.stringify(list));
+}
+function yeniId(){
+  return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function zamanTR(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  const p = (x) => String(x).padStart(2, "0");
+  return p(d.getDate()) + "." + p(d.getMonth()+1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function trKucuk(s){ return String(s ?? "").toLocaleLowerCase("tr-TR"); }
+
+function formTopla(){
+  const a = {};
+  TEKLIF_ALANLARI.concat(SOZLESME_ALANLARI).forEach(id => a[id] = $(id).value);
+  HIZMET.forEach(h => a["inc_" + h.id] = $("inc_" + h.id).checked);
+  a.duvarSec = duvarSec; a.kolonSec = kolonSec; a.araziSec = araziSec;
+  return a;
+}
+function formYukle(a){
+  a = a || {};
+  TEKLIF_ALANLARI.concat(SOZLESME_ALANLARI).forEach(id => { $(id).value = a[id] != null ? a[id] : (id === "szOdeme" ? "yari" : ""); });
+  HIZMET.forEach(h => $("inc_" + h.id).checked = !!a["inc_" + h.id]);
+  duvarSecFn(a.duvarSec === "1.5" || a.duvarSec === "2" ? a.duvarSec : "");
+  kolonSecFn(a.kolonSec === "2" || a.kolonSec === "2.5" ? a.kolonSec : "");
+  araziSecFn(a.araziSec === "alici" || a.araziSec === "biz" ? a.araziSec : "");
+  $("szOdemeOzelKutu").classList.toggle("hidden", $("szOdeme").value !== "ozel");
+  $("sozlesmeSonuc").classList.add("hidden");
+  $("sozlesmeBelge").innerHTML = "";
+  $("szHata").style.display = "none";
+  yerlesimGoster();
+}
+function formuTemizle(){
+  const a = {};
+  formYukle(a);
+  $("tarih").value = bugun();
+  son = null;
+  $("sonuc").classList.add("hidden");
+  gosterHata([], false);
+  $("teklifDurum").textContent = "";
+  $("kayitDurum").textContent = "";
+}
+
+function kayitBasligi(k){
+  const a = k.alanlar || {};
+  const kisi = [a.musteri, a.soyad].filter(Boolean).join(" ");
+  if(a.firmaAdi && kisi) return a.firmaAdi + " — " + kisi;
+  return a.firmaAdi || kisi || "İsimsiz müşteri";
+}
+
+function kayitBannerGuncelle(){
+  const b = $("kayitBanner");
+  const k = acikKayitId ? teklifleriOku().find(x => x.id === acikKayitId) : null;
+  if(acikKayitId && !k) acikKayitId = null;
+  let h = "";
+  if(k){
+    h += '<strong>Kayıtlı teklif açık: ' + escapeHtml(kayitBasligi(k)) + (k.teklifNo ? ' · Teklif no ' + escapeHtml(k.teklifNo) : '') + '</strong>' +
+      '<span class="small">Son kayıt: ' + escapeHtml(zamanTR(k.updatedAt || k.savedAt)) + '. Değişiklik yaptıktan sonra teklifi yeniden hesaplayıp "Kaydı güncelle" ile aynı kayda yazabilir veya "Yeni teklif olarak kaydet" ile ayrı bir kayıt oluşturabilirsiniz.</span>';
+  }
+  if(maliyetKaynak){
+    if(maliyetFarkliMi()){
+      h += '<div class="maliyetNot"><span>Bu teklif, kaydedildiği andaki maliyetlerle hesaplanıyor. Maliyetler ekranındaki güncel maliyetler farklı.</span>' +
+        '<button type="button" class="btn" id="guncelMaliyetBtn">Güncel maliyetlerle hesapla</button></div>';
+    } else if(k) {
+      h += '<span class="small">Bu teklif, kaydedildiği andaki maliyetlerle hesaplanıyor (güncel maliyetlerle aynı).</span>';
+    }
+  }
+  if(k){
+    h += '<div class="actions"><button type="button" class="btn" id="bannerYeniBtn">Yeni teklif başlat</button></div>';
+  }
+  b.innerHTML = h;
+  b.classList.toggle("hidden", !h);
+  const g = $("guncelMaliyetBtn");
+  if(g) g.onclick = () => {
+    maliyetKaynak = null;
+    hesapla();
+    kayitBannerGuncelle();
+    if(son && !$("sonuc").classList.contains("hidden")) $("kayitDurum").textContent = "Teklif güncel maliyetlerle yeniden hesaplandı. Kaydetmeyi unutmayın.";
+  };
+  const y = $("bannerYeniBtn");
+  if(y) y.onclick = yeniTeklifBaslat;
+  kayitAksiyonGuncelle();
+}
+function kayitAksiyonGuncelle(){
+  const duzenle = !!acikKayitId;
+  $("teklifKaydetBtn").classList.toggle("hidden", duzenle);
+  $("kayitGuncelleBtn").classList.toggle("hidden", !duzenle);
+  $("kayitYeniBtn").classList.toggle("hidden", !duzenle);
+}
+
+function teklifKaydet(guncelle){
+  hesapla();
+  if(!son || $("sonuc").classList.contains("hidden")){
+    $("kayitDurum").textContent = "Teklif hesaplanamadı, kayıt yapılmadı. Yukarıdaki uyarıları kontrol edin.";
+    return;
+  }
+  const list = teklifleriOku();
+  const simdi = new Date().toISOString();
+  const a = formTopla();
+  const ozet = {P: son.p.P, n: son.p.y.n, parca: !!son.p.y.parca, r: son.p.y.r, kolon: son.p.y.kolon, genel: son.t.genel, musteri: son.p.musteri};
+  const maliyet = maliyetAnlikGoruntu();
+  let kayit = null;
+  if(guncelle && acikKayitId){
+    const i = list.findIndex(x => x.id === acikKayitId);
+    if(i >= 0){
+      kayit = Object.assign({}, list[i], {updatedAt: simdi, teklifNo: a.teklifNo.trim(), alanlar: a, maliyet, ozet});
+      list[i] = kayit;
+    }
+  }
+  const yeniKayit = !kayit;
+  if(!kayit){
+    kayit = {id: yeniId(), savedAt: simdi, updatedAt: simdi, teklifNo: a.teklifNo.trim(), alanlar: a, maliyet, ozet};
+    list.push(kayit);
+  }
+  try{ teklifleriYaz(list); }
+  catch(e){ $("kayitDurum").textContent = "Kaydedilemedi: " + e.message; return; }
+  acikKayitId = kayit.id;
+  maliyetKaynak = JSON.parse(JSON.stringify(maliyet));
+  kayitMesaj = "";
+  kayitSayacGuncelle();
+  kayitBannerGuncelle();
+  $("kayitDurum").textContent = (yeniKayit ? "Teklif kaydedildi" : "Kayıtlı teklif güncellendi") + " (" + zamanTR(simdi) + "). Kayıtlı teklifler sekmesinden açabilirsiniz.";
+}
+$("teklifKaydetBtn").onclick = () => teklifKaydet(false);
+$("kayitGuncelleBtn").onclick = () => teklifKaydet(true);
+$("kayitYeniBtn").onclick = () => { const eski = acikKayitId; acikKayitId = null; teklifKaydet(false); if(!acikKayitId) acikKayitId = eski; kayitBannerGuncelle(); };
+
+function yeniTeklifBaslat(){
+  acikKayitId = null;
+  maliyetKaynak = null;
+  formuTemizle();
+  ekranGoster("teklif");
+  maliyetDurumGuncelle();
+  kayitBannerGuncelle();
+  window.scrollTo(0, 0);
+}
+$("kayitYeniTeklif").onclick = yeniTeklifBaslat;
+
+function kayitAc(id, sozlesme){
+  const k = teklifleriOku().find(x => x.id === id);
+  if(!k){ kayitListeCiz(); return; }
+  acikKayitId = k.id;
+  maliyetKaynak = k.maliyet ? JSON.parse(JSON.stringify(k.maliyet)) : null;
+  formYukle(k.alanlar);
+  ekranGoster("teklif");
+  maliyetDurumGuncelle();
+  hesapla();
+  kayitBannerGuncelle();
+  if(!son || $("sonuc").classList.contains("hidden")){ window.scrollTo(0, 0); return; }
+  $("kayitDurum").textContent = "";
+  if(sozlesme){
+    const a = k.alanlar || {};
+    sozlesmeyeGec();
+    // Kayıtlı sözleşmeye ait alanlar doluysa geri yükle; boşsa teklif bilgileri kullanılır.
+    SOZLESME_ALANLARI.forEach(fid => { if(a[fid] != null && String(a[fid]).trim() !== "") $(fid).value = a[fid]; });
+    if(a.araziSec === "alici" || a.araziSec === "biz") araziSecFn(a.araziSec);
+    $("szOdemeOzelKutu").classList.toggle("hidden", $("szOdeme").value !== "ozel");
+    window.scrollTo(0, 0);
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+function kayitSil(id){
+  const list = teklifleriOku();
+  const k = list.find(x => x.id === id);
+  if(!k) return;
+  if(!confirm("\"" + kayitBasligi(k) + "\" için kayıtlı teklif silinsin mi? Bu işlem geri alınamaz.")) return;
+  try{ teklifleriYaz(list.filter(x => x.id !== id)); }
+  catch(e){ $("kayitListeDurum").textContent = "Silinemedi: " + e.message; return; }
+  if(acikKayitId === id){ acikKayitId = null; kayitBannerGuncelle(); }
+  kayitSayacGuncelle();
+  kayitListeCiz();
+  $("kayitListeDurum").textContent = "Kayıtlı teklif silindi.";
+}
+
+function kayitSayacGuncelle(){
+  const n = teklifleriOku().length;
+  $("tabKayitli").textContent = n ? "Kayıtlı teklifler (" + n + ")" : "Kayıtlı teklifler";
+}
+function kayitListeCiz(){
+  const list = teklifleriOku().slice().sort((a, b) => String(b.updatedAt || b.savedAt).localeCompare(String(a.updatedAt || a.savedAt)));
+  const kutu = $("kayitListe");
+  $("kayitAraKutu").classList.toggle("hidden", list.length === 0);
+  if(!list.length){
+    kutu.innerHTML = '<div class="kayitBos">Henüz kayıtlı teklif yok. Teklif hazırlayıp hesapladıktan sonra "Teklifi kaydet" düğmesine basın.</div>';
+    return;
+  }
+  const q = trKucuk($("kayitAra").value.trim());
+  const qTel = q.replace(/\D/g, "");
+  const filtre = list.filter(k => {
+    if(!q) return true;
+    const a = k.alanlar || {};
+    const metin = trKucuk([a.musteri, a.soyad, a.firmaAdi, k.teklifNo, a.teklifNo].filter(Boolean).join(" "));
+    if(metin.includes(q)) return true;
+    const tel = String(a.musteriTel || "").replace(/\D/g, "");
+    return qTel.length >= 2 && tel.includes(qTel);
+  });
+  if(!filtre.length){ kutu.innerHTML = '<div class="kayitBos">Aramanızla eşleşen kayıtlı teklif yok.</div>'; return; }
+  kutu.innerHTML = filtre.map(k => {
+    const a = k.alanlar || {};
+    const o = k.ozet || {};
+    const guncel = k.updatedAt && k.savedAt && k.updatedAt !== k.savedAt && zamanTR(k.updatedAt) !== zamanTR(k.savedAt);
+    const duvar = (o.n != null ? o.n + " tam duvar" : "") + (o.parca ? " + " + fmt(o.r) + " m parça" : "") + (o.kolon != null ? ", " + o.kolon + " kolon" : "");
+    return '<div class="kayitKart" data-id="' + escapeHtml(k.id) + '">' +
+      '<div class="ad">' + escapeHtml(kayitBasligi(k)) + '</div>' +
+      '<div class="alt">' + escapeHtml(zamanTR(k.savedAt)) + (guncel ? ' · güncellendi ' + escapeHtml(zamanTR(k.updatedAt)) : '') +
+        (k.teklifNo ? ' · Teklif no ' + escapeHtml(k.teklifNo) : '') + (a.musteriTel ? ' · ' + escapeHtml(a.musteriTel) : '') + '</div>' +
+      '<div class="satir"><span>' + (o.P != null ? fmt(o.P) + ' m çevre' : '') + (duvar ? ' · ' + escapeHtml(duvar) : '') + '</span><span class="tutar">' + money(o.genel) + '</span></div>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn" data-is="duzenle">Düzenle</button>' +
+        '<button type="button" class="btn primary" data-is="sozlesme">Sözleşmeye çevir</button>' +
+        '<button type="button" class="btn danger" data-is="sil">Sil</button>' +
+      '</div></div>';
+  }).join("");
+  kutu.querySelectorAll(".kayitKart").forEach(kart => {
+    const id = kart.dataset.id;
+    kart.querySelector('[data-is="duzenle"]').onclick = () => kayitAc(id, false);
+    kart.querySelector('[data-is="sozlesme"]').onclick = () => kayitAc(id, true);
+    kart.querySelector('[data-is="sil"]').onclick = () => kayitSil(id);
+  });
+}
+$("kayitAra").addEventListener("input", kayitListeCiz);
+
+function ekranGosterKayitli(){
+  aktifEkran = "kayitli";
+  $("ekranTeklif").classList.add("hidden");
+  $("ekranMaliyet").classList.add("hidden");
+  $("ekranSozlesme").classList.add("hidden");
+  $("ekranKayitli").classList.remove("hidden");
+  $("tabTeklif").classList.remove("aktif");
+  $("tabMaliyet").classList.remove("aktif");
+  $("tabKayitli").classList.add("aktif");
+  $("altBar").classList.add("hidden");
+  document.body.style.paddingBottom = "24px";
+  $("kayitListeDurum").textContent = "";
+  kayitListeCiz();
+  window.scrollTo(0, 0);
+}
+$("tabKayitli").onclick = ekranGosterKayitli;
+
 maliyetYukle();
 maliyetDurumGuncelle();
 $("tarih").value = bugun();
+kayitSayacGuncelle();
+kayitBannerGuncelle();
 window.__gezenTest = {yerlesimHesapla, hesapla, parseNum};
 
 </script>
