@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { BLOCKS } from "./blocks-data.js";
+import { BLOCKS } from "./blocks-data.js?v=4";
 
 // ============================================================
 // 1. PROCEDURAL ARCHITECTURAL TEXTURES (Zero external assets)
@@ -19,92 +19,184 @@ function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
   return tex;
 }
 
+// Deterministic pseudo-random helper so procedural textures look consistent across devices
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
 const texConcrete = makeCanvasTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = "#d5d2ca";
+  const rnd = seededRand(101);
+  ctx.fillStyle = "#d5d1c8";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1600; i++) {
-    const v = 195 + Math.floor(Math.random() * 28);
-    ctx.fillStyle = `rgba(${v},${v - 2},${v - 6},0.22)`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+  // Subtle tonal mottling (precast architectural concrete)
+  for (let i = 0; i < 45; i++) {
+    const r = 18 + rnd() * 34;
+    const v = 198 + Math.floor(rnd() * 26);
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.08)`;
+    ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, r, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.strokeStyle = "rgba(110,105,98,0.14)";
+  for (let i = 0; i < 1800; i++) {
+    const v = 188 + Math.floor(rnd() * 36);
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 7},0.20)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
+  }
+  // Precast panel joints (shadow + highlight bevel)
+  ctx.strokeStyle = "rgba(95,90,82,0.22)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(0.75, 0.75, w - 1.5, h - 1.5);
+  ctx.strokeStyle = "rgba(255,252,245,0.20)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+  ctx.strokeRect(2.2, 2.2, w - 4.4, h - 4.4);
 }, 2, 2);
 
 const texWallExt = makeCanvasTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = "#e8e4dc";
+  const rnd = seededRand(202);
+  ctx.fillStyle = "#e6e1d7";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1800; i++) {
-    const v = 212 + Math.floor(Math.random() * 24);
-    ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.25)`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  for (let i = 0; i < 55; i++) {
+    const r = 16 + rnd() * 36;
+    const v = 212 + Math.floor(rnd() * 24);
+    ctx.fillStyle = `rgba(${v},${v - 4},${v - 9},0.09)`;
+    ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, r, 0, Math.PI * 2); ctx.fill();
   }
-  // Subtle prefab panel joints
-  ctx.strokeStyle = "rgba(120,115,108,0.16)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5);
-  ctx.stroke();
+  for (let i = 0; i < 2000; i++) {
+    const v = 205 + Math.floor(rnd() * 30);
+    ctx.fillStyle = `rgba(${v},${v - 3},${v - 8},0.22)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
+  }
+  // Horizontal & vertical precast wall panel joints + subtle tie-hole accents
+  for (const y of [0, h * 0.5]) {
+    ctx.fillStyle = "rgba(102,96,88,0.26)";
+    ctx.fillRect(0, y, w, 2);
+    ctx.fillStyle = "rgba(255,253,248,0.28)";
+    ctx.fillRect(0, y + 2, w, 1.2);
+  }
+  ctx.fillStyle = "rgba(102,96,88,0.16)";
+  ctx.fillRect(w * 0.5, 0, 1.5, h);
+  ctx.fillStyle = "rgba(115,109,100,0.22)";
+  for (const px of [w * 0.16, w * 0.84]) {
+    for (const py of [h * 0.25, h * 0.75]) {
+      ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
 }, 4, 2);
 
 const texFloor = makeCanvasTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = "#bfc3c7";
+  const rnd = seededRand(303);
+  ctx.fillStyle = "#bcc1c6";
   ctx.fillRect(0, 0, w, h);
   for (let i = 0; i < 1400; i++) {
-    const v = 175 + Math.floor(Math.random() * 26);
+    const v = 172 + Math.floor(rnd() * 30);
     ctx.fillStyle = `rgba(${v},${v + 2},${v + 4},0.22)`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 4, 4);
+    ctx.fillRect(rnd() * w, rnd() * h, 3, 3);
   }
-  // Helicopter-troweled expansion joint grid
-  ctx.strokeStyle = "rgba(85,90,98,0.22)";
+  ctx.strokeStyle = "rgba(80,86,94,0.24)";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(1, 1, w - 2, h - 2);
-}, 14, 8);
+}, 12, 8);
 
 const texSectionalDoor = makeCanvasTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = "#343b43";
+  const rnd = seededRand(404);
+  ctx.fillStyle = "#2f363e";
   ctx.fillRect(0, 0, w, h);
-  const slats = 16;
-  const sh = h / slats;
-  for (let i = 0; i < slats; i++) {
-    const y = i * sh;
-    const grad = ctx.createLinearGradient(0, y, 0, y + sh);
-    grad.addColorStop(0, "#414952");
-    grad.addColorStop(0.55, "#323941");
-    grad.addColorStop(0.92, "#23282e");
-    grad.addColorStop(1, "#4c5560");
+  const panels = 12, ph = h / panels;
+  for (let i = 0; i < panels; i++) {
+    const y = i * ph;
+    // Insulated steel panel with subtle micro-rib and crisp joint bevel
+    const grad = ctx.createLinearGradient(0, y, 0, y + ph);
+    grad.addColorStop(0.00, "#505a65");
+    grad.addColorStop(0.07, "#3a424b");
+    grad.addColorStop(0.45, "#323941");
+    grad.addColorStop(0.50, "#292f36");
+    grad.addColorStop(0.54, "#3b434c");
+    grad.addColorStop(0.90, "#2d333b");
+    grad.addColorStop(0.96, "#1b2026");
+    grad.addColorStop(1.00, "#4a535e");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, y, w, sh);
+    ctx.fillRect(0, y, w, ph);
+  }
+  // Subtle vertical steel stile lines at edges & center
+  ctx.fillStyle = "rgba(18,22,27,0.35)";
+  ctx.fillRect(0, 0, 5, h);
+  ctx.fillRect(w - 5, 0, 5, h);
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fillRect(w * 0.5 - 1, 0, 2, h);
+  // Bottom rubber weather seal
+  ctx.fillStyle = "#171b20";
+  ctx.fillRect(0, h - 7, w, 7);
+  // Micro metallic grain
+  for (let i = 0; i < 600; i++) {
+    const v = 50 + Math.floor(rnd() * 30);
+    ctx.fillStyle = `rgba(${v},${v + 4},${v + 8},0.10)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 4, 1);
   }
 }, 1, 1);
 
 const texRoof = makeCanvasTex(256, 256, (ctx, w, h) => {
   ctx.fillStyle = "#b4bcc4";
   ctx.fillRect(0, 0, w, h);
-  const ribs = 16;
-  const rw = w / ribs;
+  const ribs = 16, rw = w / ribs;
   for (let i = 0; i < ribs; i++) {
     const x = i * rw;
     const grad = ctx.createLinearGradient(x, 0, x + rw, 0);
-    grad.addColorStop(0, "#9aa3ad");
-    grad.addColorStop(0.35, "#ced5dc");
-    grad.addColorStop(0.7, "#aeb7c0");
-    grad.addColorStop(1, "#8c96a0");
+    grad.addColorStop(0, "#97a1ab");
+    grad.addColorStop(0.32, "#d2d9e0");
+    grad.addColorStop(0.68, "#aeb7c0");
+    grad.addColorStop(1, "#87919b");
     ctx.fillStyle = grad;
     ctx.fillRect(x, 0, rw, h);
   }
 }, 4, 2);
 
 const texAsphalt = makeCanvasTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = "#3d4248";
+  const rnd = seededRand(505);
+  ctx.fillStyle = "#3a3f45";
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2400; i++) {
-    const v = 45 + Math.floor(Math.random() * 35);
-    ctx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.35)`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  for (let i = 0; i < 40; i++) {
+    const v = 46 + Math.floor(rnd() * 24);
+    ctx.fillStyle = `rgba(${v},${v + 2},${v + 4},0.14)`;
+    ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, 14 + rnd() * 28, 0, Math.PI * 2); ctx.fill();
   }
-}, 16, 12);
+  for (let i = 0; i < 3000; i++) {
+    const v = 42 + Math.floor(rnd() * 44);
+    ctx.fillStyle = `rgba(${v},${v + 2},${v + 4},0.34)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
+  }
+}, 28, 22);
+
+const texSidewalk = makeCanvasTex(256, 256, (ctx, w, h) => {
+  const rnd = seededRand(606);
+  ctx.fillStyle = "#cecac2";
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1200; i++) {
+    const v = 186 + Math.floor(rnd() * 30);
+    ctx.fillStyle = `rgba(${v},${v - 2},${v - 5},0.22)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
+  }
+  ctx.strokeStyle = "rgba(115,110,102,0.22)";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 4; i++) {
+    ctx.beginPath(); ctx.moveTo(i * 64, 0); ctx.lineTo(i * 64, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * 64); ctx.lineTo(w, i * 64); ctx.stroke();
+  }
+}, 14, 6);
+
+const texGrass = makeCanvasTex(256, 256, (ctx, w, h) => {
+  const rnd = seededRand(707);
+  ctx.fillStyle = "#7a9361";
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 60; i++) {
+    const g = 132 + Math.floor(rnd() * 28);
+    ctx.fillStyle = `rgba(${g - 22},${g},${g - 48},0.16)`;
+    ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h, 14 + rnd() * 34, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 1800; i++) {
+    const g = 122 + Math.floor(rnd() * 38);
+    ctx.fillStyle = `rgba(${g - 20},${g},${g - 46},0.22)`;
+    ctx.fillRect(rnd() * w, rnd() * h, 2, 3);
+  }
+}, 32, 26);
 
 const texTile = makeCanvasTex(128, 128, (ctx, w, h) => {
   ctx.fillStyle = "#e6ecef";
@@ -127,29 +219,35 @@ const MAT = {
   wallInt: new THREE.MeshStandardMaterial({ color: 0xefece5, roughness: 0.9, metalness: 0.01 }),
   floor: new THREE.MeshStandardMaterial({ map: texFloor, roughness: 0.65, metalness: 0.05 }),
   mezzSlab: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.72, metalness: 0.04 }),
-  door: new THREE.MeshStandardMaterial({ map: texSectionalDoor, roughness: 0.44, metalness: 0.52 }),
+  door: new THREE.MeshStandardMaterial({ map: texSectionalDoor, roughness: 0.40, metalness: 0.58, envMapIntensity: 0.65 }),
   pedDoor: new THREE.MeshStandardMaterial({ color: 0x262c33, roughness: 0.4, metalness: 0.55 }),
   aluFrame: new THREE.MeshStandardMaterial({ color: 0x2b3138, roughness: 0.35, metalness: 0.72 }),
   glass: new THREE.MeshStandardMaterial({
-    color: 0x7cb5d9, roughness: 0.12, metalness: 0.25,
-    transparent: true, opacity: 0.55, side: THREE.DoubleSide
+    color: 0x8cc3e4, roughness: 0.08, metalness: 0.35, envMapIntensity: 1.15,
+    transparent: true, opacity: 0.58, side: THREE.DoubleSide
   }),
-  roof: new THREE.MeshStandardMaterial({ map: texRoof, roughness: 0.42, metalness: 0.48, side: THREE.DoubleSide }),
+  roof: new THREE.MeshStandardMaterial({ map: texRoof, roughness: 0.38, metalness: 0.52, envMapIntensity: 0.55, side: THREE.DoubleSide }),
   metalDark: new THREE.MeshStandardMaterial({ color: 0x2d343d, roughness: 0.42, metalness: 0.68 }),
-  stairTread: new THREE.MeshStandardMaterial({ color: 0xe0a15b, roughness: 0.72, metalness: 0.0 }),
-  stairRiser: new THREE.MeshStandardMaterial({ color: 0xa95f32, roughness: 0.82, metalness: 0.0 }),
-  stairLanding: new THREE.MeshStandardMaterial({ color: 0xf0c48c, roughness: 0.76, metalness: 0.0 }),
-  stairFrame: new THREE.MeshStandardMaterial({ color: 0x20384f, roughness: 0.48, metalness: 0.25 }),
+  // High-contrast closed stair materials (visible from top, bottom, side & inside!)
+  stairTread: new THREE.MeshStandardMaterial({ color: 0xe0a15b, roughness: 0.70, metalness: 0.0 }),
+  stairRiser: new THREE.MeshStandardMaterial({ color: 0xa95f32, roughness: 0.80, metalness: 0.0 }),
+  stairSoffit: new THREE.MeshStandardMaterial({ color: 0xdad3c6, roughness: 0.78, metalness: 0.02 }),
+  stairLanding: new THREE.MeshStandardMaterial({ color: 0xf0c48c, roughness: 0.74, metalness: 0.0 }),
+  stairFrame: new THREE.MeshStandardMaterial({ color: 0x20384f, roughness: 0.48, metalness: 0.28 }),
   wcWall: new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.45, metalness: 0.05 }),
   wcDoor: new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.5, metalness: 0.1 }),
   waterTank: new THREE.MeshStandardMaterial({ color: 0x1d70b8, roughness: 0.35, metalness: 0.1 }),
   asphalt: new THREE.MeshStandardMaterial({ map: texAsphalt, roughness: 0.92, metalness: 0.02 }),
-  sidewalk: new THREE.MeshStandardMaterial({ color: 0xcbc8c0, roughness: 0.85, metalness: 0.02 }),
+  sidewalk: new THREE.MeshStandardMaterial({ map: texSidewalk, roughness: 0.86, metalness: 0.02 }),
+  curb: new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.80, metalness: 0.03 }),
   paintWhite: new THREE.MeshBasicMaterial({ color: 0xf1f5f9 }),
-  grass: new THREE.MeshStandardMaterial({ color: 0x7c9a63, roughness: 0.95, metalness: 0.0 }),
-  gravel: new THREE.MeshStandardMaterial({ color: 0xbcb6aa, roughness: 0.96, metalness: 0.0 }),
-  trunk: new THREE.MeshStandardMaterial({ color: 0x6b4f3a, roughness: 0.92 }),
-  foliage: new THREE.MeshStandardMaterial({ color: 0x4c7a44, roughness: 0.86 }),
+  grass: new THREE.MeshStandardMaterial({ map: texGrass, roughness: 0.96, metalness: 0.0 }),
+  gravel: new THREE.MeshStandardMaterial({ color: 0xbeb8ac, roughness: 0.95, metalness: 0.0 }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x6a4e39, roughness: 0.92 }),
+  foliage: new THREE.MeshStandardMaterial({ color: 0x477440, roughness: 0.85 }),
+  foliageLight: new THREE.MeshStandardMaterial({ color: 0x5d8d4f, roughness: 0.84 }),
+  lampPole: new THREE.MeshStandardMaterial({ color: 0x5a636e, roughness: 0.36, metalness: 0.72, envMapIntensity: 0.6 }),
+  lampHead: new THREE.MeshStandardMaterial({ color: 0xfdf6e3, emissive: 0xfff0c4, emissiveIntensity: 0.35, roughness: 0.3 }),
   highlight: new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.22, depthWrite: false
   }),
@@ -175,11 +273,32 @@ renderer.toneMappingExposure = 1.08;
 wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xbad7f0);
-scene.fog = new THREE.FogExp2(0xc9dff2, 0.0028);
+scene.background = new THREE.Color(0xc2dbf0);
+scene.fog = new THREE.FogExp2(0xd4e4f2, 0.00125);
 
-// Subtle gradient sky dome (1 draw call)
-const skyGeo = new THREE.SphereGeometry(280, 24, 16);
+// Lightweight procedural sky/ground environment map for subtle glass & metal reflections (0 extra draw calls)
+{
+  const envCanvas = document.createElement("canvas");
+  envCanvas.width = 64; envCanvas.height = 32;
+  const ectx = envCanvas.getContext("2d");
+  const eg = ectx.createLinearGradient(0, 0, 0, 32);
+  eg.addColorStop(0.00, "#4b8bc7");
+  eg.addColorStop(0.38, "#b7d7f2");
+  eg.addColorStop(0.50, "#e9f0f6");
+  eg.addColorStop(0.54, "#9d9a92");
+  eg.addColorStop(1.00, "#666c61");
+  ectx.fillStyle = eg;
+  ectx.fillRect(0, 0, 64, 32);
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  envTex.dispose();
+  pmrem.dispose();
+}
+
+const skyGeo = new THREE.SphereGeometry(520, 24, 16);
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
@@ -211,44 +330,48 @@ const skyMat = new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 450);
-camera.position.set(50, 28, -50);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.3, 850);
+camera.position.set(isMobile ? 148 : 118, isMobile ? 84 : 68, isMobile ? -148 : -118);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.075;
 controls.maxPolarAngle = Math.PI * 0.492;
 controls.minDistance = 4;
-controls.maxDistance = 165;
-controls.target.set(0, 3.2, 0);
+controls.maxDistance = 320;
+controls.target.set(0, 3.0, 0);
 
-// Lights: 1 Hemisphere + 1 Shadow-Casting Sun + 1 Soft Fill (no shadow)
-const hemi = new THREE.HemisphereLight(0xdff0ff, 0x8d8578, 0.85);
+const hemi = new THREE.HemisphereLight(0xdff0ff, 0x8d8578, 0.88);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xfff6e8, 1.65);
-sun.position.set(48, 62, -42);
+sun.position.set(95, 110, -85);
 sun.castShadow = true;
 const shadowRes = isMobile ? 1024 : 2048;
 sun.shadow.mapSize.set(shadowRes, shadowRes);
-sun.shadow.camera.near = 10;
-sun.shadow.camera.far = 190;
-sun.shadow.camera.left = -56;
-sun.shadow.camera.right = 56;
-sun.shadow.camera.top = 42;
-sun.shadow.camera.bottom = -42;
-sun.shadow.bias = -0.0005;
+sun.shadow.camera.near = 20;
+sun.shadow.camera.far = 360;
+sun.shadow.camera.left = -125;
+sun.shadow.camera.right = 125;
+sun.shadow.camera.top = 90;
+sun.shadow.camera.bottom = -90;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.025;
 scene.add(sun);
 
 const fillLight = new THREE.DirectionalLight(0xc2dcf7, 0.45);
-fillLight.position.set(-45, 25, 45);
+fillLight.position.set(-90, 40, 90);
 scene.add(fillLight);
 
 // ============================================================
-// 4. INSTANCED GEOMETRY HELPER (Keeps Draw Calls Ultra-Low)
+// 4. INSTANCED GEOMETRY HELPER
 // ============================================================
 const _dummy = new THREE.Object3D();
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
+
 function buildInstanced(geo, mat, transforms, castShadow = true, receiveShadow = true) {
+  if (!transforms.length) return null;
   const im = new THREE.InstancedMesh(geo, mat, transforms.length);
   im.castShadow = castShadow;
   im.receiveShadow = receiveShadow;
@@ -264,10 +387,17 @@ function buildInstanced(geo, mat, transforms, castShadow = true, receiveShadow =
   return im;
 }
 
+function addInst(parent, geo, mat, transforms, castShadow = true, receiveShadow = true) {
+  const m = buildInstanced(geo, mat, transforms, castShadow, receiveShadow);
+  if (m) parent.add(m);
+  return m;
+}
+
 // ============================================================
-// 5. DATA-DRIVEN BLOCK BUILDER (Supports A..F Blocks)
+// 5. DATA-DRIVEN BLOCK BUILDER (All 6 Projects + Solid Stairs)
 // ============================================================
-const shopRegistry = new Map(); // bbNo -> runtime object
+const shopRegistry = new Map();  // uid -> runtime object
+const blockRegistry = new Map(); // blockId -> { cfg, root, bannerWorldPos }
 const hitBoxes = [];
 const allRoofCladding = [];
 const allTrussGroups = [];
@@ -278,63 +408,79 @@ function buildBlock(cfg) {
   root.position.set(...cfg.position);
   root.rotation.y = cfg.rotationY;
   scene.add(root);
+  root.updateMatrixWorld(true);
 
   const k = cfg.kots;
-  const totalLen = cfg.bayWidths.reduce((a, b) => a + b, 0); // 64.15
-  const halfLen = totalLen / 2;                              // 32.075
-  const halfW = cfg.frontDepth + cfg.mezzDepth;              // 17.25
-  const fullW = halfW * 2;                                   // 34.50
-  const colS = cfg.colSize;                                  // 0.50
+  const totalLen = cfg.bayWidths.reduce((a, b) => a + b, 0);
+  const halfLen = totalLen / 2;
+  const halfW = cfg.frontDepth + cfg.mezzDepth;
+  const fullW = halfW * 2;
+  const colS = cfg.colSize;
 
-  // Axis X positions (Axes 1..8)
   const axisX = [-halfLen];
   for (const w of cfg.bayWidths) axisX.push(axisX[axisX.length - 1] + w);
-  // Axis Z positions (A, A1, B, B1, C)
   const axisZ = [-halfW, -cfg.mezzDepth, 0, cfg.mezzDepth, halfW];
 
+  const toWorld = (lx, ly, lz) => root.localToWorld(new THREE.Vector3(lx, ly, lz));
+
+  blockRegistry.set(cfg.id, {
+    cfg,
+    root,
+    bannerWorldPos: toWorld(0, k.ridge + 3.2, 0),
+  });
+
   // --- A. Ground Floor Slab (+0.00 m) ---
-  const slabGeo = new THREE.BoxGeometry(totalLen + colS + 0.1, 0.22, fullW + colS + 0.1);
-  const slab = new THREE.Mesh(slabGeo, MAT.floor);
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(totalLen + colS + 0.1, 0.22, fullW + colS + 0.1),
+    MAT.floor
+  );
   slab.position.set(0, -0.11, 0);
   slab.receiveShadow = true;
   root.add(slab);
 
-  // --- B. Precast Columns (40x) + Corbels (InstancedMesh = 2 draw calls!) ---
-  const colTransforms = [];
-  const corbelTransforms = [];
-  for (const x of axisX) {
+  // --- B. Precast Columns + Corbels ---
+  const colT = [];
+  const corbelT = [];
+  for (let xi = 0; xi < axisX.length; xi++) {
+    const x = axisX[xi];
     for (let zi = 0; zi < axisZ.length; zi++) {
+      // Inside 778-B open hall (bays 1..3, i.e., interior axes xi=2,3), omit A1/B1 intermediate columns for open floor!
+      if (cfg.isSpecialHall && xi >= 2 && xi < axisX.length - 1 && (zi === 1 || zi === 3)) continue;
       const z = axisZ[zi];
       const h = (zi === 0 || zi === 4) ? k.eave + 0.45 : k.eave;
-      colTransforms.push({ x, y: h / 2, z, sx: colS, sy: h, sz: colS });
-      // Mezzanine corbels on A1, B, B1
-      if (zi === 1 || zi === 2 || zi === 3) {
-        corbelTransforms.push({ x, y: k.mezz - 0.55, z, sx: colS + 0.28, sy: 0.32, sz: colS + 0.28 });
+      colT.push({ x, y: h / 2, z, sx: colS, sy: h, sz: colS });
+      if ((zi === 1 || zi === 2 || zi === 3) && !(cfg.isSpecialHall && xi >= 2)) {
+        corbelT.push({ x, y: k.mezz - 0.55, z, sx: colS + 0.28, sy: 0.32, sz: colS + 0.28 });
       }
-      // Roof truss corbels on A, B, C
       if (zi === 0 || zi === 2 || zi === 4) {
-        corbelTransforms.push({ x, y: k.eave - 0.22, z, sx: colS + 0.16, sy: 0.36, sz: colS + 0.30 });
+        corbelT.push({ x, y: k.eave - 0.22, z, sx: colS + 0.16, sy: 0.36, sz: colS + 0.30 });
       }
     }
   }
-  const unitBox = new THREE.BoxGeometry(1, 1, 1);
-  root.add(buildInstanced(unitBox, MAT.concrete, colTransforms, true, true));
-  root.add(buildInstanced(unitBox, MAT.concreteDark, corbelTransforms, false, true));
+  addInst(root, unitBox, MAT.concrete, colT, true, true);
+  addInst(root, unitBox, MAT.concreteDark, corbelT, false, true);
 
-  // --- C. Walls (End walls at Axis 1 & 8, Central Spine at Axis B, Party Walls at Axes 2..7) ---
-  const wallTransforms = [];
-  // Central spine wall along Axis B (full length, up to eave)
-  wallTransforms.push({ x: 0, y: k.eave / 2, z: 0, sx: totalLen, sy: k.eave, sz: 0.22 });
-  // Interior party walls between shops (Axes 2..7)
-  for (let i = 1; i < axisX.length - 1; i++) {
-    wallTransforms.push({ x: axisX[i], y: k.eave / 2, z: 0, sx: 0.20, sy: k.eave, sz: fullW - 0.1 });
+  // --- C. Walls ---
+  const wallT = [];
+  if (cfg.isSpecialHall) {
+    // 778-B: central spine wall ONLY in bay 0 (between 1. B.B. & 3. B.B.)!
+    const b0w = cfg.bayWidths[0];
+    wallT.push({ x: (axisX[0] + axisX[1]) / 2, y: k.eave / 2, z: 0, sx: b0w, sy: k.eave, sz: 0.22 });
+    // Party wall at axisX[1] separating bay 0 (1 & 3 B.B.) from 2. B.B. big hall
+    wallT.push({ x: axisX[1], y: k.eave / 2, z: 0, sx: 0.20, sy: k.eave, sz: fullW - 0.1 });
+  } else {
+    // Standard: full central spine wall along Axis B
+    wallT.push({ x: 0, y: k.eave / 2, z: 0, sx: totalLen, sy: k.eave, sz: 0.22 });
+    for (let i = 1; i < axisX.length - 1; i++) {
+      wallT.push({ x: axisX[i], y: k.eave / 2, z: 0, sx: 0.20, sy: k.eave, sz: fullW - 0.1 });
+    }
   }
-  // Exterior end walls (Axes 1 & 8, up to eave)
-  wallTransforms.push({ x: axisX[0], y: k.eave / 2, z: 0, sx: 0.26, sy: k.eave, sz: fullW });
-  wallTransforms.push({ x: axisX[axisX.length - 1], y: k.eave / 2, z: 0, sx: 0.26, sy: k.eave, sz: fullW });
-  root.add(buildInstanced(unitBox, MAT.wallExt, wallTransforms, true, true));
+  // Exterior end walls (left & right ends)
+  wallT.push({ x: axisX[0], y: k.eave / 2, z: 0, sx: 0.26, sy: k.eave, sz: fullW });
+  wallT.push({ x: axisX[axisX.length - 1], y: k.eave / 2, z: 0, sx: 0.26, sy: k.eave, sz: fullW });
+  addInst(root, unitBox, MAT.wallExt, wallT, true, true);
 
-  // Gable triangular end walls on Axes 1 & 8 (2 gables × 2 ends = 4 triangles)
+  // Gable triangular end walls
   const gableShape = new THREE.Shape();
   gableShape.moveTo(-halfW / 2, 0);
   gableShape.lineTo(halfW / 2, 0);
@@ -351,22 +497,21 @@ function buildBlock(cfg) {
     }
   }
 
-  // --- D. Precast Gutter Beams (Oluk Kirişi 45x45) along Axes A, B, C ---
-  const gutterTransforms = [
+  // --- D. Precast Gutter Beams (45x45) ---
+  addInst(root, unitBox, MAT.concreteDark, [
     { x: 0, y: k.eave + 0.22, z: -halfW, sx: totalLen + colS + 0.1, sy: 0.45, sz: 0.48 },
     { x: 0, y: k.eave + 0.22, z: 0,      sx: totalLen + colS + 0.1, sy: 0.45, sz: 0.48 },
     { x: 0, y: k.eave + 0.22, z: halfW,  sx: totalLen + colS + 0.1, sy: 0.45, sz: 0.48 },
-  ];
-  root.add(buildInstanced(unitBox, MAT.concreteDark, gutterTransforms, true, true));
+  ], true, true);
 
-  // --- E. Precast Roof Trusses (MAKAS, 16x) & Purlins (AŞIK, 20x) ---
+  // --- E. Precast Roof Trusses (MAKAS) & Purlins (AŞIK) ---
   const trussGroup = new THREE.Group();
   root.add(trussGroup);
   allTrussGroups.push(trussGroup);
 
+  const span = halfW;
+  const rise = k.ridge - k.eave;
   const trussShape = new THREE.Shape();
-  const span = halfW; // 17.25 m
-  const rise = k.ridge - k.eave; // 1.45 m
   trussShape.moveTo(-span / 2, 0);
   trussShape.lineTo(span / 2, 0);
   trussShape.lineTo(span / 2, 0.36);
@@ -382,11 +527,10 @@ function buildBlock(cfg) {
     trussT.push({ x, y: k.eave, z: -halfW / 2 });
     trussT.push({ x, y: k.eave, z: halfW / 2 });
   }
-  trussGroup.add(buildInstanced(trussGeo, MAT.concrete, trussT, true, true));
+  addInst(trussGroup, trussGeo, MAT.concrete, trussT, true, true);
 
-  // Purlins (5 per slope × 4 slopes = 20 continuous purlins)
   const purlinT = [];
-  const slopeRise = rise - 0.36; // truss top chord goes from +0.36 at eave to +rise at ridge
+  const slopeRise = rise - 0.36;
   const slopeAngle = Math.atan2(slopeRise, span / 2);
   for (const gableCenterZ of [-halfW / 2, halfW / 2]) {
     for (const side of [-1, 1]) {
@@ -402,55 +546,25 @@ function buildBlock(cfg) {
       }
     }
   }
-  trussGroup.add(buildInstanced(unitBox, MAT.concreteDark, purlinT, false, true));
+  addInst(trussGroup, unitBox, MAT.concreteDark, purlinT, false, true);
 
-  // --- F. Mezzanine Structural Group (1. Kat +3.80 m) ---
+  // --- F. Mezzanine, Solid All-Angle Stairs, WCs, Doors, Windows, Roof Cladding ---
   const mezzGroup = new THREE.Group();
   root.add(mezzGroup);
   allMezzGroups.push(mezzGroup);
 
-  // Mezzanine beams along A1, B, B1 + slabs + parapet + metal railing
   const mezzBeamT = [];
   const mezzSlabT = [];
   const parapetT = [];
   const railPostT = [];
   const railBarT = [];
-
-  for (let i = 0; i < cfg.bayWidths.length; i++) {
-    const bw = cfg.bayWidths[i];
-    const cx = (axisX[i] + axisX[i + 1]) / 2;
-    const clearW = bw - 0.24;
-
-    // Front & Back mezzanine slabs & railings
-    for (const side of [-1, 1]) { // -1 = front (A), +1 = back (C)
-      const mz = side * (cfg.mezzDepth / 2);
-      const edgeZ = side * cfg.mezzDepth;
-      // Mezzanine slab is created per shop below, with an opening over the stairs.
-      // Support beam along A1 / B1
-      mezzBeamT.push({ x: cx, y: k.mezz - 0.40, z: edgeZ, sx: clearW, sy: 0.38, sz: 0.34 });
-      // 60 cm parapet wall (+3.80 to +4.40)
-      parapetT.push({ x: cx, y: k.mezz + 0.30, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.60, sz: 0.15 });
-      // 50 cm metal railing (+4.40 to +4.90, total H = 110 cm)
-      railBarT.push({ x: cx, y: k.railTop - 0.02, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.045, sz: 0.045 });
-      railBarT.push({ x: cx, y: k.parapetTop + 0.25, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.03, sz: 0.03 });
-      // Vertical railing posts (6 per bay)
-      for (let p = 0; p <= 5; p++) {
-        const px = axisX[i] + 0.45 + (p / 5) * (bw - 0.90);
-        railPostT.push({ x: px, y: k.parapetTop + 0.25, z: edgeZ - side * 0.08, sx: 0.04, sy: 0.50, sz: 0.04 });
-      }
-    }
-  }
-  mezzGroup.add(buildInstanced(unitBox, MAT.concreteDark, mezzBeamT, true, true));
-  mezzGroup.add(buildInstanced(unitBox, MAT.wallInt, parapetT, true, true));
-  mezzGroup.add(buildInstanced(unitBox, MAT.metalDark, railBarT, false, false));
-  mezzGroup.add(buildInstanced(unitBox, MAT.metalDark, railPostT, false, false));
-
-  // --- G. Per-Shop Details (Stairs, WC, Water Tank, Sectional Doors, Upper Windows, Roof Cladding) ---
   const stairTreadT = [];
   const stairRiserT = [];
+  const stairSoffitT = [];
   const stairLandingT = [];
   const stairStringerT = [];
   const stairRailT = [];
+  const stairGuardT = [];
   const wcWallT = [];
   const wcDoorT = [];
   const tankT = [];
@@ -458,79 +572,38 @@ function buildBlock(cfg) {
   const mullionT = [];
   const ventT = [];
 
-  const roofSlopeRise = rise - 0.36;
-  const slopeLen = Math.hypot(span / 2, roofSlopeRise) + 0.12;
-  const roofAngle = Math.atan2(roofSlopeRise, span / 2);
+  const slopeLen = Math.hypot(span / 2, slopeRise) + 0.12;
+  const roofAngle = slopeAngle;
 
-  for (const shop of cfg.shops) {
-    const i = shop.bayIndex;
-    const bw = shop.bayWidth;
-    const x0 = axisX[i];
-    const x1 = axisX[i + 1];
-    const cx = (x0 + x1) / 2;
-    const side = shop.row === "front" ? -1 : 1; // -1 = A aksı (-Z), +1 = C aksı (+Z)
+  // Helper to build a single facade bay (door + upper clerestory window + spandrels)
+  function addFacadeBay(bayCx, doorW, doorH, side, targetDoorList) {
     const facadeZ = side * halfW;
+    spandrelT.push({ x: bayCx, y: (k.doorTop + k.winBot) / 2, z: facadeZ, sx: doorW + 0.06, sy: k.winBot - k.doorTop, sz: 0.30 });
+    spandrelT.push({ x: bayCx, y: k.winTop + 0.14, z: facadeZ, sx: doorW + 0.06, sy: 0.28, sz: 0.30 });
 
-    // 1. Per-Shop Roof Cladding Segment (can be hidden individually in İç Görünüm!)
-    const shopRoofGroup = new THREE.Group();
-    const gableCenterZ = side * (halfW / 2);
-    for (const rSide of [-1, 1]) {
-      const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(bw + 0.04, 0.08, slopeLen),
-        MAT.roof
-      );
-      panel.position.set(
-        cx,
-        k.eave + 0.36 + roofSlopeRise / 2 + 0.21,
-        gableCenterZ + rSide * (span / 4)
-      );
-      panel.rotation.x = rSide * roofAngle;
-      panel.castShadow = true;
-      panel.receiveShadow = true;
-      shopRoofGroup.add(panel);
-    }
-    const ridgeCap = new THREE.Mesh(
-      new THREE.BoxGeometry(bw + 0.04, 0.09, 0.32),
-      MAT.concreteDark
-    );
-    ridgeCap.position.set(cx, k.ridge + 0.23, gableCenterZ);
-    shopRoofGroup.add(ridgeCap);
-    root.add(shopRoofGroup);
-    allRoofCladding.push(shopRoofGroup);
-
-    // 2. Spandrel beam (+4.87 to +5.37) & Facade top fascia (+7.17 to +7.45)
-    spandrelT.push({ x: cx, y: (k.doorTop + k.winBot) / 2, z: facadeZ, sx: shop.doorW + 0.06, sy: k.winBot - k.doorTop, sz: 0.30 });
-    spandrelT.push({ x: cx, y: k.winTop + 0.14, z: facadeZ, sx: shop.doorW + 0.06, sy: 0.28, sz: 0.30 });
-
-    // 3. Upper Clerestory Window Band (+5.37 to +7.17, 5 panes + 2 MENFEZ vents)
-    const winH = k.winTop - k.winBot; // 1.80 m
+    const winH = k.winTop - k.winBot;
     const winY = (k.winBot + k.winTop) / 2;
-    const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(shop.doorW, winH), MAT.glass);
-    winGlass.position.set(cx, winY, facadeZ);
+    const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(doorW, winH), MAT.glass);
+    winGlass.position.set(bayCx, winY, facadeZ);
     root.add(winGlass);
 
-    // Aluminum frame top/bottom + 6 vertical mullions (5 panes)
-    mullionT.push({ x: cx, y: k.winBot + 0.04, z: facadeZ, sx: shop.doorW, sy: 0.08, sz: 0.12 });
-    mullionT.push({ x: cx, y: k.winTop - 0.04, z: facadeZ, sx: shop.doorW, sy: 0.08, sz: 0.12 });
+    mullionT.push({ x: bayCx, y: k.winBot + 0.04, z: facadeZ, sx: doorW, sy: 0.08, sz: 0.12 });
+    mullionT.push({ x: bayCx, y: k.winTop - 0.04, z: facadeZ, sx: doorW, sy: 0.08, sz: 0.12 });
     for (let m = 0; m <= 5; m++) {
-      const mx = cx - shop.doorW / 2 + (m / 5) * shop.doorW;
+      const mx = bayCx - doorW / 2 + (m / 5) * doorW;
       mullionT.push({ x: mx, y: winY, z: facadeZ, sx: 0.07, sy: winH, sz: 0.12 });
     }
-    // 2 circular MENFEZ vents in left pane
-    const paneW = shop.doorW / 5;
-    const leftPaneX = cx - shop.doorW / 2 + paneW * 0.5;
+    const paneW = doorW / 5;
+    const leftPaneX = bayCx - doorW / 2 + paneW * 0.5;
     ventT.push({ x: leftPaneX - 0.22, y: k.winTop - 0.36, z: facadeZ + side * 0.04, rx: Math.PI / 2, sx: 0.13, sy: 0.08, sz: 0.13 });
     ventT.push({ x: leftPaneX + 0.22, y: k.winTop - 0.36, z: facadeZ + side * 0.04, rx: Math.PI / 2, sx: 0.13, sy: 0.08, sz: 0.13 });
 
-    // 4. Sectional Industrial Door (Animated per-shop!)
     const doorGroup = new THREE.Group();
-    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(shop.doorW, shop.doorH, 0.10), MAT.door);
-    doorPanel.position.set(0, shop.doorH / 2, 0);
-    doorPanel.castShadow = true;
-    doorPanel.receiveShadow = true;
+    const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.10), MAT.door);
+    doorPanel.position.set(0, doorH / 2, 0);
+    doorPanel.castShadow = true; doorPanel.receiveShadow = true;
     doorGroup.add(doorPanel);
 
-    // Integrated pedestrian door YK1-100/210 (1.00 x 2.10 m)
     const ped = new THREE.Mesh(new THREE.BoxGeometry(1.00, 2.10, 0.13), MAT.pedDoor);
     ped.position.set(0.35, 1.05, 0);
     doorGroup.add(ped);
@@ -538,34 +611,47 @@ function buildBlock(cfg) {
     pedGlass.position.set(0.35, 1.62, 0);
     doorGroup.add(pedGlass);
 
-    doorGroup.position.set(cx, 0, facadeZ - side * 0.06);
+    doorGroup.position.set(bayCx, 0, facadeZ - side * 0.06);
     root.add(doorGroup);
+    targetDoorList.push({ group: doorGroup, doorH });
+  }
 
-    // 5. Staircase (M: 22 x 17.27 / 27) & WC (2.97 m², h=2.80 m) + 1 m³ Water Tank
-    const dir = shop.stairDir; // +1: rises x0 -> x1, WC at x1; -1: rises x1 -> x0, WC at x0
-    const stairZ = side * 0.72; // right against central spine wall (Axis B)
-    const wcW = 1.85;
-    const wcD = 1.60; // 1.85 * 1.60 = 2.96 m² (~2.97 m²)
+  // Helper to build a solid, all-angle 22-step staircase + mezzanine opening + WC + water tank
+  function addStandardMezzAndStair(x0, x1, bw, side, dir) {
+    const cx = (x0 + x1) / 2;
+    const clearW = bw - 0.24;
+    const edgeZ = side * cfg.mezzDepth;
+
+    // Mezzanine beam, 60cm parapet & 50cm metal railing (H=110cm) along gallery edge
+    mezzBeamT.push({ x: cx, y: k.mezz - 0.40, z: edgeZ, sx: clearW, sy: 0.38, sz: 0.34 });
+    parapetT.push({ x: cx, y: k.mezz + 0.30, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.60, sz: 0.15 });
+    railBarT.push({ x: cx, y: k.railTop - 0.02, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.045, sz: 0.045 });
+    railBarT.push({ x: cx, y: k.parapetTop + 0.25, z: edgeZ - side * 0.08, sx: clearW - 0.25, sy: 0.03, sz: 0.03 });
+    for (let p = 0; p <= 5; p++) {
+      const px = x0 + 0.45 + (p / 5) * (bw - 0.90);
+      railPostT.push({ x: px, y: k.parapetTop + 0.25, z: edgeZ - side * 0.08, sx: 0.04, sy: 0.50, sz: 0.04 });
+    }
+
+    // WC (2.97 m², h=2.80 m) + K1-80/210 door + 1 m³ blue water tank on top
+    const wcW = 1.85, wcD = 1.60;
     const wcX = dir === 1 ? (x1 - 0.15 - wcW / 2) : (x0 + 0.15 + wcW / 2);
     const wcZ = side * (0.14 + wcD / 2);
-
-    // WC box (2.80 m tall) + door K1-80/210 + 1 m³ blue water tank on top
     wcWallT.push({ x: wcX, y: k.wcTop / 2, z: wcZ, sx: wcW, sy: k.wcTop, sz: wcD });
     wcDoorT.push({ x: wcX, y: 1.05, z: wcZ + side * (wcD / 2 + 0.02), sx: 0.80, sy: 2.10, sz: 0.06 });
     tankT.push({ x: wcX, y: k.wcTop + 0.36, z: wcZ, rz: Math.PI / 2, sx: 0.36, sy: 1.15, sz: 0.36 });
 
-    // Straight staircase: 22 risers (17.27 cm) × 27 cm treads, ending at +3.80 m.
-    // 21 separate treads; the 22nd riser reaches the upper landing.
+    // SOLID ALL-ANGLE 22-STEP STAIRCASE (M: 22 x 17.27 / 27)
     const steps = 22;
     const run = 0.27;
     const riseStep = k.mezz / steps;
     const startU = 0.85 - (bw < 9 ? 0.30 : 0.0);
     const X = (u) => dir === 1 ? x0 + u : x1 - u;
-    const runLen = (steps - 1) * run;       // 5.67 m
+    const runLen = (steps - 1) * run; // 5.67 m
     const topU = startU + runLen;
     const endU = bw - 0.12;
     const stairW = 1.10;
-    const openD = 1.355;                    // outer edge of stair opening
+    const stairZ = side * 0.73;
+    const openD = 1.355;
     const treadThick = 0.055;
 
     for (let n = 0; n < steps; n++) {
@@ -581,53 +667,72 @@ function buildBlock(cfg) {
       const high = top - (n < steps - 1 ? treadThick : 0);
       stairRiserT.push({
         x: X(u + 0.02), y: (low + high) / 2, z: stairZ,
-        sx: 0.04, sy: high - low, sz: stairW
+        sx: 0.045, sy: high - low, sz: stairW
       });
     }
 
-    // Upper landing connects the final riser to the mezzanine floor.
+    // SOLID INCLINED WAIST / SOFFIT SLAB underneath steps so it reads 100% solid from BELOW & EVERY ANGLE!
+    const pitch = riseStep / run;
+    const ang = Math.atan(pitch);
+    const cosA = Math.cos(ang);
+    const sinA = Math.sin(ang);
+    const waistThick = 0.16;
+    // Inner step corner line passes through (startU + run, riseStep) with slope pitch.
+    // Offset perpendicular downward by waistThick/2 so top face of waist sits right against step inner corners!
+    const wStart = startU + 0.22;
+    const wEnd = topU + 0.05;
+    const wMidU = (wStart + wEnd) / 2;
+    const wLen = (wEnd - wStart) / cosA;
+    const innerCornerY = (wMidU - startU) * pitch;
+    stairSoffitT.push({
+      x: X(wMidU) + dir * (waistThick / 2) * sinA,
+      y: innerCornerY - (waistThick / 2) * cosA - 0.01,
+      z: stairZ,
+      rz: dir * ang,
+      sx: wLen,
+      sy: waistThick,
+      sz: stairW + 0.01
+    });
+
+    // Upper landing connecting final riser to mezzanine
     stairLandingT.push({
       x: X((topU + endU) / 2), y: k.mezz - 0.11, z: side * ((0.075 + openD) / 2),
       sx: endU - topU, sy: 0.22, sz: openD - 0.075
     });
 
-    // Mezzanine slab beside the stair opening.
+    // Mezzanine slab beside stair opening + small closure before first step
     const slabEndD = cfg.mezzDepth - 0.075;
     mezzSlabT.push({
       x: cx, y: k.mezz - 0.11, z: side * ((openD + slabEndD) / 2),
-      sx: bw - 0.24, sy: 0.22, sz: slabEndD - openD
+      sx: clearW, sy: 0.22, sz: slabEndD - openD
     });
+    if (startU - 0.22 > 0.10) {
+      mezzSlabT.push({
+        x: X((0.12 + startU - 0.10) / 2), y: k.mezz - 0.11, z: side * ((0.075 + openD) / 2),
+        sx: startU - 0.22, sy: 0.22, sz: openD - 0.075
+      });
+    }
 
-    // Close the small mezzanine gap before the first step.
-    mezzSlabT.push({
-      x: X((0.12 + startU - 0.10) / 2), y: k.mezz - 0.11, z: side * ((0.075 + openD) / 2),
-      sx: startU - 0.10 - 0.12, sy: 0.22, sz: openD - 0.075
-    });
-
-    // Two side stringers, outside the treads.
-    const pitch = riseStep / run;
-    const ang = Math.atan(pitch);
+    // Two closed steel side stringers flanking the treads & waist
     const noseY = (u) => riseStep + (u - startU) * pitch;
-    // Start the stringers where their lower edges clear the ground floor.
-    const strStart = startU + 0.30;
+    const strStart = startU + 0.25;
     const strEnd = topU;
-    const strLen = (strEnd - strStart) / Math.cos(ang);
+    const strLen = (strEnd - strStart) / cosA;
     for (const d of [0.145, 1.315]) {
       stairStringerT.push({
         x: X((strStart + strEnd) / 2),
         y: noseY((strStart + strEnd) / 2) - 0.17,
         z: side * d, rz: dir * ang,
-        sx: strLen, sy: 0.26, sz: 0.065
+        sx: strLen, sy: 0.28, sz: 0.065
       });
     }
 
-    // Handrail, intermediate rail and balusters on the open side (110 cm).
+    // 110 cm handrail, mid-rail & vertical balusters on open side
     const railZ = side * 1.315;
     const railA = startU + run * 0.5;
     const railB = topU - run * 0.5;
     const railMid = (railA + railB) / 2;
-    const railLen = (railB - railA) / Math.cos(ang);
-    // Step centre height: first tread centre is at riseStep.
+    const railLen = (railB - railA) / cosA;
     const stepY = (u) => riseStep + (u - railA) * pitch;
     stairRailT.push({
       x: X(railMid), y: stepY(railMid) + 1.10, z: railZ, rz: dir * ang,
@@ -645,167 +750,296 @@ function buildBlock(cfg) {
         sx: 0.032, sy: (n + 1) * riseStep + 1.10 - y0, sz: 0.032
       });
     }
-    {
-      const y = (steps - 1) * riseStep;
-      stairRailT.push({ x: X(railB), y: y - 0.17 + 1.27 / 2, z: railZ, sx: 0.05, sy: 1.27, sz: 0.05 });
-    }
+    const yLast = (steps - 1) * riseStep;
+    stairRailT.push({ x: X(railB), y: yLast - 0.17 + 1.27 / 2, z: railZ, sx: 0.05, sy: 1.27, sz: 0.05 });
 
-    // Guard railing along the mezzanine edge of the stair opening; landing stays open.
-    const guardA = 0.30;
-    const guardB = topU;
-    const guardZ = side * (openD + 0.035);
+    // Guard railing along mezzanine stair opening edge
+    const guardA = 0.30, guardB = topU, guardZ = side * (openD + 0.035);
     for (const h of [0.55, 1.10]) {
-      stairRailT.push({
+      stairGuardT.push({
         x: X((guardA + guardB) / 2), y: k.mezz + h, z: guardZ,
-        sx: guardB - guardA, sy: h === 1.10 ? 0.05 : 0.03, sz: 0.045,
-        guard: true
+        sx: guardB - guardA, sy: h === 1.10 ? 0.05 : 0.03, sz: 0.045
       });
     }
-    const guardCount = 7;
-    for (let n = 0; n <= guardCount; n++) {
-      stairRailT.push({
-        x: X(guardA + (guardB - guardA) * n / guardCount),
-        y: k.mezz + 0.55, z: guardZ, sx: 0.04, sy: 1.10, sz: 0.04,
-        guard: true
+    for (let n = 0; n <= 7; n++) {
+      stairGuardT.push({
+        x: X(guardA + (guardB - guardA) * n / 7),
+        y: k.mezz + 0.55, z: guardZ, sx: 0.04, sy: 1.10, sz: 0.04
       });
+    }
+  }
+
+  for (const shop of cfg.shops) {
+    const i = shop.bayIndex;
+    const baySpan = shop.baySpan || 1;
+    const x0 = axisX[i];
+    const x1 = axisX[i + baySpan];
+    const bw = x1 - x0;
+    const cx = (x0 + x1) / 2;
+    const isHall = shop.row === "hall";
+    const side = shop.row === "front" ? -1 : 1; // for hall, side=+1 default for camera front/south
+    const doors = [];
+
+    // 1. Per-Shop Roof Cladding Segment
+    const shopRoofGroup = new THREE.Group();
+    const roofSides = isHall ? [-1, 1] : [side];
+    for (const gs of roofSides) {
+      const gableCenterZ = gs * (halfW / 2);
+      for (const rSide of [-1, 1]) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.04, 0.08, slopeLen), MAT.roof);
+        panel.position.set(
+          cx,
+          k.eave + 0.36 + slopeRise / 2 + 0.21,
+          gableCenterZ + rSide * (span / 4)
+        );
+        panel.rotation.x = rSide * roofAngle;
+        panel.castShadow = true; panel.receiveShadow = true;
+        shopRoofGroup.add(panel);
+      }
+      const ridgeCap = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.04, 0.09, 0.32), MAT.concreteDark);
+      ridgeCap.position.set(cx, k.ridge + 0.23, gableCenterZ);
+      shopRoofGroup.add(ridgeCap);
+    }
+    root.add(shopRoofGroup);
+    allRoofCladding.push(shopRoofGroup);
+
+    // 2. Facade bays (doors + windows) & Interior
+    if (isHall) {
+      // 778-B 2. NOLU B.B. (921.95 m² hall): 3 bays on north (-1) + 3 bays on south (+1)
+      for (let b = 0; b < baySpan; b++) {
+        const bcx = (axisX[i + b] + axisX[i + b + 1]) / 2;
+        addFacadeBay(bcx, shop.doorW, shop.doorH, -1, doors);
+        addFacadeBay(bcx, shop.doorW, shop.doorH,  1, doors);
+      }
+      // Corner office mezzanine (56.50 m²) + solid stair + WC on the west edge of the hall (against axisX[1])
+      const hmW = 9.0, hmD = 6.2;
+      const hmCx = x0 + hmW / 2 + 0.15;
+      mezzSlabT.push({ x: hmCx, y: k.mezz - 0.11, z: 0, sx: hmW, sy: 0.22, sz: hmD });
+      mezzBeamT.push({ x: hmCx, y: k.mezz - 0.40, z: hmD / 2, sx: hmW, sy: 0.38, sz: 0.34 });
+      mezzBeamT.push({ x: hmCx, y: k.mezz - 0.40, z: -hmD / 2, sx: hmW, sy: 0.38, sz: 0.34 });
+      parapetT.push({ x: x0 + hmW + 0.15, y: k.mezz + 0.30, z: 0, sx: 0.15, sy: 0.60, sz: hmD });
+      railBarT.push({ x: x0 + hmW + 0.15, y: k.railTop - 0.02, z: 0, sx: 0.045, sy: 0.045, sz: hmD });
+      wcWallT.push({ x: x0 + 1.15, y: k.wcTop / 2, z: 0, sx: 1.85, sy: k.wcTop, sz: 1.60 });
+      wcDoorT.push({ x: x0 + 2.09, y: 1.05, z: 0, sx: 0.06, sy: 2.10, sz: 0.80 });
+      tankT.push({ x: x0 + 1.15, y: k.wcTop + 0.36, z: 0, rz: Math.PI / 2, sx: 0.36, sy: 1.15, sz: 0.36 });
+    } else {
+      addFacadeBay(cx, shop.doorW, shop.doorH, side, doors);
+      addStandardMezzAndStair(x0, x1, bw, side, shop.stairDir);
     }
 
-    // 6. Selection Highlight & Raycast HitBox
+    // 3. Highlight & HitBox
+    const hlD = isHall ? fullW - 0.3 : halfW - 0.3;
+    const hlZ = isHall ? 0 : side * (halfW / 2);
     const hlGroup = new THREE.Group();
-    const hlFloor = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.3, halfW - 0.3), MAT.highlight);
+    const hlFloor = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.3, hlD), MAT.highlight);
     hlFloor.rotation.x = -Math.PI / 2;
-    hlFloor.position.set(cx, 0.04, side * (halfW / 2));
+    hlFloor.position.set(cx, 0.04, hlZ);
     hlGroup.add(hlFloor);
-    const hlBoxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(bw - 0.1, k.eave, halfW - 0.1));
-    const hlEdges = new THREE.LineSegments(hlBoxGeo, MAT.highlightEdge);
-    hlEdges.position.set(cx, k.eave / 2, side * (halfW / 2));
+    const hlEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(bw - 0.1, k.eave, hlD + 0.2)),
+      MAT.highlightEdge
+    );
+    hlEdges.position.set(cx, k.eave / 2, hlZ);
     hlGroup.add(hlEdges);
     hlGroup.visible = false;
     root.add(hlGroup);
 
     const hitBox = new THREE.Mesh(
-      new THREE.BoxGeometry(bw - 0.15, k.eave, halfW - 0.15),
+      new THREE.BoxGeometry(bw - 0.15, k.eave, hlD + 0.15),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    hitBox.position.set(cx, k.eave / 2, side * (halfW / 2));
-    hitBox.userData.bbNo = shop.bbNo;
+    hitBox.position.set(cx, k.eave / 2, hlZ);
+    hitBox.userData.uid = shop.uid;
     root.add(hitBox);
     hitBoxes.push(hitBox);
 
-    shopRegistry.set(shop.bbNo, {
+    const facadeZ = (isHall ? 1 : side) * halfW;
+    shopRegistry.set(shop.uid, {
       ...shop,
+      root,
+      toWorld,
       cx,
-      side,
+      bw,
+      side: isHall ? 1 : side,
+      isHall,
       facadeZ,
       halfW,
-      doorGroup,
+      doors,
       doorOpenRatio: 0,
       targetDoorOpen: 0,
       roofGroup: shopRoofGroup,
       hlGroup,
-      labelWorldPos: new THREE.Vector3(cx, k.eave + 1.25, facadeZ + side * 0.2),
+      labelWorldPos: toWorld(cx, k.eave + 1.3, isHall ? 0 : facadeZ + side * 0.2),
     });
   }
 
-  // Commit all instanced meshes for interiors & facades
-  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
-  root.add(buildInstanced(unitBox, MAT.concrete, spandrelT, true, true));
-  root.add(buildInstanced(unitBox, MAT.aluFrame, mullionT, false, false));
-  root.add(buildInstanced(cylGeo, MAT.concreteDark, ventT, false, false));
-  mezzGroup.add(buildInstanced(unitBox, MAT.mezzSlab, mezzSlabT, true, true));
-  mezzGroup.add(buildInstanced(unitBox, MAT.stairLanding, stairLandingT, true, true));
-  root.add(buildInstanced(unitBox, MAT.stairTread, stairTreadT, true, true));
-  root.add(buildInstanced(unitBox, MAT.stairRiser, stairRiserT, false, true));
-  root.add(buildInstanced(unitBox, MAT.stairFrame, stairStringerT, true, true));
-  root.add(buildInstanced(unitBox, MAT.stairFrame, stairRailT.filter(t => !t.guard), false, false));
-  mezzGroup.add(buildInstanced(unitBox, MAT.stairFrame, stairRailT.filter(t => t.guard), false, false));
-  root.add(buildInstanced(unitBox, MAT.wcWall, wcWallT, true, true));
-  root.add(buildInstanced(unitBox, MAT.wcDoor, wcDoorT, false, false));
-  root.add(buildInstanced(cylGeo, MAT.waterTank, tankT, false, false));
+  // Commit instanced meshes for this block
+  addInst(mezzGroup, unitBox, MAT.mezzSlab, mezzSlabT, true, true);
+  addInst(mezzGroup, unitBox, MAT.stairLanding, stairLandingT, true, true);
+  addInst(mezzGroup, unitBox, MAT.concreteDark, mezzBeamT, true, true);
+  addInst(mezzGroup, unitBox, MAT.wallInt, parapetT, true, true);
+  addInst(mezzGroup, unitBox, MAT.metalDark, railBarT, false, false);
+  addInst(mezzGroup, unitBox, MAT.metalDark, railPostT, false, false);
+  addInst(mezzGroup, unitBox, MAT.stairFrame, stairGuardT, false, false);
+
+  addInst(root, unitBox, MAT.concrete, spandrelT, true, true);
+  addInst(root, unitBox, MAT.aluFrame, mullionT, false, false);
+  addInst(root, cylGeo, MAT.concreteDark, ventT, false, false);
+  addInst(root, unitBox, MAT.stairTread, stairTreadT, true, true);
+  addInst(root, unitBox, MAT.stairRiser, stairRiserT, false, true);
+  addInst(root, unitBox, MAT.stairSoffit, stairSoffitT, true, true);
+  addInst(root, unitBox, MAT.stairFrame, stairStringerT, true, true);
+  addInst(root, unitBox, MAT.stairFrame, stairRailT, false, false);
+  addInst(root, unitBox, MAT.wcWall, wcWallT, true, true);
+  addInst(root, unitBox, MAT.wcDoor, wcDoorT, false, false);
+  addInst(root, cylGeo, MAT.waterTank, tankT, false, false);
 }
 
 // ============================================================
-// 6. SITE CONTEXT (Vaziyet Planı: Roads, 24+ Angled Parking, Trees)
+// 6. FULL SITE CONTEXT (3 Parcels: 777/1, 778/1, 792/1 + Roads + Parking)
 // ============================================================
 const siteGroup = new THREE.Group();
 scene.add(siteGroup);
 
 function buildSite() {
   const groundY = -0.15;
-  // Base surrounding ground
-  const terrain = new THREE.Mesh(new THREE.PlaneGeometry(340, 280), MAT.grass);
+  const terrain = new THREE.Mesh(new THREE.PlaneGeometry(650, 520), MAT.grass);
   terrain.rotation.x = -Math.PI / 2;
-  terrain.position.y = groundY - 0.08;
+  terrain.position.y = groundY - 0.10;
   terrain.receiveShadow = true;
   siteGroup.add(terrain);
 
-  // Parcel 777/1 + adjacent 777/2 open gravel/concrete yard to the east
-  const parcel = new THREE.Mesh(new THREE.BoxGeometry(118, 0.06, 56), MAT.gravel);
-  parcel.position.set(16, groundY - 0.04, 0);
-  parcel.receiveShadow = true;
-  siteGroup.add(parcel);
-
-  // Asphalt roads along North (front), South (back), and West (left)
-  const asphaltNorth = new THREE.Mesh(new THREE.BoxGeometry(132, 0.06, 13.5), MAT.asphalt);
-  asphaltNorth.position.set(14, groundY - 0.01, -24.5);
-  asphaltNorth.receiveShadow = true;
-  siteGroup.add(asphaltNorth);
-
-  const asphaltSouth = new THREE.Mesh(new THREE.BoxGeometry(132, 0.06, 13.5), MAT.asphalt);
-  asphaltSouth.position.set(14, groundY - 0.01, 24.5);
-  asphaltSouth.receiveShadow = true;
-  siteGroup.add(asphaltSouth);
-
-  const asphaltWest = new THREE.Mesh(new THREE.BoxGeometry(12, 0.06, 62.5), MAT.asphalt);
-  asphaltWest.position.set(-41.5, groundY - 0.01, 0);
-  asphaltWest.receiveShadow = true;
-  siteGroup.add(asphaltWest);
-
-  // Concrete apron / sidewalk perimeter around A Blok
-  const apron = new THREE.Mesh(new THREE.BoxGeometry(68.2, 0.10, 38.6), MAT.sidewalk);
-  apron.position.set(0, groundY + 0.01, 0);
-  apron.receiveShadow = true;
-  siteGroup.add(apron);
-
-  // Angled parking stripes (16 stalls north + 16 stalls south = 32 stalls, matching Vaziyet Planı)
-  const unitBox = new THREE.BoxGeometry(1, 1, 1);
-  const stripeT = [];
-  for (const side of [-1, 1]) {
-    for (let i = 0; i <= 15; i++) {
-      const px = -30.5 + i * 4.05;
-      stripeT.push({
-        x: px, y: groundY + 0.03, z: side * 21.8,
-        ry: side * 0.48,
-        sx: 0.12, sy: 0.01, sz: 4.8
-      });
-    }
-    // Road center dashed lines
-    for (let i = 0; i < 16; i++) {
-      stripeT.push({
-        x: -36 + i * 7.2, y: groundY + 0.03, z: side * 28.0,
-        sx: 3.2, sy: 0.01, sz: 0.14
-      });
-    }
-  }
-  siteGroup.add(buildInstanced(unitBox, MAT.paintWhite, stripeT, false, false));
-
-  // Stylized low-poly trees along parcel border (InstancedMesh = 2 draw calls!)
-  const trunkT = [];
-  const crownT = [];
-  const treeCoords = [
-    [-36, -18], [-36, 0], [-36, 18],
-    [38, -16], [46, -16], [54, -16], [62, -16],
-    [38, 16], [46, 16], [54, 16], [62, 16],
+  // Gravel/concrete parcel bases (777/1+2, 778/1+2, 792/1)
+  const parcelBoxes = [
+    { x: -24, y: groundY - 0.04, z: -28, sx: 136, sy: 0.06, sz: 44 }, // Ada 777
+    { x: -24, y: groundY - 0.04, z:  28, sx: 136, sy: 0.06, sz: 44 }, // Ada 778
+    { x:  68, y: groundY - 0.04, z:   0, sx:  40, sy: 0.06, sz: 102 }, // Ada 792
   ];
-  for (const [tx, tz] of treeCoords) {
-    trunkT.push({ x: tx, y: groundY + 1.1, z: tz, sx: 0.24, sy: 2.2, sz: 0.24 });
-    crownT.push({ x: tx, y: groundY + 3.1, z: tz, sx: 1.55, sy: 1.85, sz: 1.55 });
+  addInst(siteGroup, unitBox, MAT.gravel, parcelBoxes, false, true);
+
+  // Concrete aprons around the 3 physical blocks
+  const aprons = [
+    { x: -27.1, y: groundY + 0.01, z: -28.0, sx: 123.6, sy: 0.10, sz: 38.4 }, // 777 A+B
+    { x: -36.8, y: groundY + 0.01, z:  28.0, sx: 103.6, sy: 0.10, sz: 38.4 }, // 778 A+B
+    { x:  68.0, y: groundY + 0.01, z:  -0.2, sx:  35.6, sy: 0.10, sz: 95.8 }, // 792 A+B
+  ];
+  addInst(siteGroup, unitBox, MAT.sidewalk, aprons, false, true);
+
+  // Asphalt road network (North, Middle between 777-778, South, West, Between 777/778 & 792, East of 792)
+  const roads = [
+    { x:   2, y: groundY - 0.01, z: -56.0, sx: 214, sy: 0.06, sz: 13.0 }, // North road
+    { x: -24, y: groundY - 0.01, z:   0.0, sx: 152, sy: 0.06, sz: 14.0 }, // Middle road (777-778)
+    { x:   2, y: groundY - 0.01, z:  56.0, sx: 214, sy: 0.06, sz: 13.0 }, // South road
+    { x: -98, y: groundY - 0.01, z:   0.0, sx:  13, sy: 0.06, sz: 125.0 }, // West road
+    { x:  43, y: groundY - 0.01, z:   0.0, sx:  13, sy: 0.06, sz: 125.0 }, // Road between 777/778 & 792
+    { x:  93, y: groundY - 0.01, z:   0.0, sx:  12, sy: 0.06, sz: 125.0 }, // East road
+  ];
+  addInst(siteGroup, unitBox, MAT.asphalt, roads, false, true);
+
+  // Angled parking stripes along all 3 physical blocks (InstancedMesh = 1 draw call!)
+  const stripeT = [];
+  // Ada 777 North & South
+  for (const z of [-48.2, -7.8]) {
+    for (let x = -84; x <= 30; x += 4.2) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: z < -28 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
+    }
   }
-  siteGroup.add(buildInstanced(new THREE.CylinderGeometry(0.7, 1, 1, 7), MAT.trunk, trunkT, true, false));
-  siteGroup.add(buildInstanced(new THREE.DodecahedronGeometry(1, 0), MAT.foliage, crownT, true, true));
+  // Ada 778 North & South
+  for (const z of [7.8, 48.2]) {
+    for (let x = -84; x <= 11; x += 4.2) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: z < 28 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
+    }
+  }
+  // Ada 792 West & East
+  for (const x of [48.2, 87.8]) {
+    for (let z = -44; z <= 44; z += 4.4) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: x < 68 ? 1.12 : -1.12, sx: 0.12, sy: 0.01, sz: 4.2 });
+    }
+  }
+  // Dashed road center lines
+  for (let x = -88; x <= 88; x += 8.0) {
+    stripeT.push({ x, y: groundY + 0.03, z: -56.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+    stripeT.push({ x, y: groundY + 0.03, z:  56.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+  }
+  for (let x = -88; x <= 32; x += 8.0) {
+    stripeT.push({ x, y: groundY + 0.03, z: 0.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+  }
+  addInst(siteGroup, unitBox, MAT.paintWhite, stripeT, false, false);
+
+  // Dashed road center lines on N-S roads too
+  for (let z = -50; z <= 50; z += 8.0) {
+    stripeT.push({ x: -98.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
+    stripeT.push({ x:  43.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
+    stripeT.push({ x:  93.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
+  }
+  // Subtle pedestrian crosswalks (yaya geçidi) at the central road junction
+  for (let k = -3; k <= 3; k++) {
+    stripeT.push({ x: 35.2, y: groundY + 0.03, z: k * 1.15, sx: 2.8, sy: 0.01, sz: 0.50 });
+    stripeT.push({ x: 43.0 + k * 1.15, y: groundY + 0.03, z: -7.8, sx: 0.50, sy: 0.01, sz: 2.6 });
+    stripeT.push({ x: 43.0 + k * 1.15, y: groundY + 0.03, z:  7.8, sx: 0.50, sy: 0.01, sz: 2.6 });
+  }
+  addInst(siteGroup, unitBox, MAT.paintWhite, stripeT, false, false);
+
+  // Raised concrete curbs (bordür) framing all 3 parcels (1 InstancedMesh)
+  const curbT = [];
+  const addCurbRect = (cx, cz, sx, sz) => {
+    const h = 0.16, t = 0.24, y = groundY + h / 2;
+    curbT.push({ x: cx, y, z: cz - sz / 2, sx: sx + t, sy: h, sz: t });
+    curbT.push({ x: cx, y, z: cz + sz / 2, sx: sx + t, sy: h, sz: t });
+    curbT.push({ x: cx - sx / 2, y, z: cz, sx: t, sy: h, sz: sz });
+    curbT.push({ x: cx + sx / 2, y, z: cz, sx: t, sy: h, sz: sz });
+  };
+  addCurbRect(-24, -28, 136, 44);
+  addCurbRect(-24,  28, 136, 44);
+  addCurbRect( 68,   0,  40, 102);
+  addInst(siteGroup, unitBox, MAT.curb, curbT, true, true);
+
+  // Sleek industrial street lamp posts along main avenues (3 InstancedMeshes total)
+  const poleT = [], armT = [], headT = [];
+  const lamps = [
+    // Middle avenue between Ada 777 & 778 (facing into road)
+    [-76, -6.5,  1], [-44, -6.5,  1], [-12, -6.5,  1], [20, -6.5,  1],
+    [-60,  6.5, -1], [-28,  6.5, -1], [  4,  6.5, -1], [32,  6.5, -1],
+    // North & South avenues
+    [-68, -49.5, -1], [-20, -49.5, -1], [28, -49.5, -1],
+    [-68,  49.5,  1], [-20,  49.5,  1], [28,  49.5,  1],
+    // Avenue between Ada 777/778 & Ada 792 (pointing west/east)
+    [48.5, -36, 0, -1], [48.5, 0, 0, -1], [48.5, 36, 0, -1],
+    [87.5, -24, 0,  1], [87.5, 24, 0,  1],
+  ];
+  for (const L of lamps) {
+    const [lx, lz, dirZ = 0, dirX = 0] = L;
+    poleT.push({ x: lx, y: groundY + 3.75, z: lz, sx: 0.13, sy: 7.5, sz: 0.13 });
+    if (dirZ !== 0) {
+      armT.push({ x: lx, y: groundY + 7.45, z: lz + dirZ * 0.75, sx: 0.08, sy: 0.08, sz: 1.5 });
+      headT.push({ x: lx, y: groundY + 7.36, z: lz + dirZ * 1.45, sx: 0.24, sy: 0.09, sz: 0.50 });
+    } else {
+      armT.push({ x: lx + dirX * 0.75, y: groundY + 7.45, z: lz, sx: 1.5, sy: 0.08, sz: 0.08 });
+      headT.push({ x: lx + dirX * 1.45, y: groundY + 7.36, z: lz, sx: 0.50, sy: 0.09, sz: 0.24 });
+    }
+  }
+  addInst(siteGroup, cylGeo, MAT.lampPole, poleT, true, false);
+  addInst(siteGroup, unitBox, MAT.lampPole, armT, false, false);
+  addInst(siteGroup, unitBox, MAT.lampHead, headT, false, false);
+
+  // Two-tier natural low-poly trees along parcel edges (3 InstancedMeshes total)
+  const trunkT = [], crownDarkT = [], crownLightT = [];
+  const trees = [
+    [-90, -45, 1.05], [-90, -28, 0.92], [-90, -11, 1.10], [-90, 11, 0.95], [-90, 28, 1.08], [-90, 45, 0.98],
+    [ 36, -45, 1.00], [ 36, -11, 1.12], [ 36,  11, 0.94], [ 36, 45, 1.04],
+    [ 52, -49, 1.02], [ 68, -49, 1.14], [ 84, -49, 0.96], [ 52, 49, 0.95], [ 68, 49, 1.08], [ 84, 49, 1.00],
+  ];
+  for (const [tx, tz, sc] of trees) {
+    trunkT.push({ x: tx, y: groundY + 1.15 * sc, z: tz, sx: 0.22 * sc, sy: 2.3 * sc, sz: 0.22 * sc });
+    crownDarkT.push({ x: tx, y: groundY + 3.05 * sc, z: tz, sx: 1.65 * sc, sy: 1.65 * sc, sz: 1.65 * sc });
+    crownLightT.push({ x: tx + 0.35 * sc, y: groundY + 3.95 * sc, z: tz - 0.25 * sc, sx: 1.15 * sc, sy: 1.15 * sc, sz: 1.15 * sc });
+  }
+  const treeGeo = new THREE.IcosahedronGeometry(1, 1);
+  addInst(siteGroup, new THREE.CylinderGeometry(0.65, 1, 1, 7), MAT.trunk, trunkT, true, false);
+  addInst(siteGroup, treeGeo, MAT.foliage, crownDarkT, true, true);
+  addInst(siteGroup, treeGeo, MAT.foliageLight, crownLightT, true, true);
 }
 
-// Build all blocks + site
 for (const b of BLOCKS) buildBlock(b);
 buildSite();
 
@@ -813,8 +1047,9 @@ buildSite();
 // 7. STATE, CAMERA FLY-TO & ON-DEMAND 60 FPS RENDER LOOP
 // ============================================================
 const state = {
-  selectedBb: null,
-  interiorMode: false, // true => selected shop roof hidden, door open, cutaway/interior
+  activeBlockId: "ALL",
+  selectedUid: null,
+  interiorMode: false,
   walkinMode: false,
   hideAllRoof: false,
   hideTruss: false,
@@ -859,83 +1094,150 @@ function flyTo(pos, target, dur = 0.72) {
 }
 
 const PRESETS = {
-  perspektif: { pos: [50, 28, -50], target: [0, 3.2, 0] },
-  on:         { pos: [0, 12, -58],  target: [0, 3.8, 0] },
-  arka:       { pos: [0, 12, 58],   target: [0, 3.8, 0] },
-  sag:        { pos: [62, 13, 0],   target: [0, 3.8, 0] },
-  sol:        { pos: [-62, 13, 0],  target: [0, 3.8, 0] },
-  plan:       { pos: [0, 82, -0.5], target: [0, 0, 0] },
+  perspektif: { pos: isMobile ? [148, 84, -148] : [118, 68, -118], target: [0, 3.0, 0] },
+  on:         { pos: [0, 28, -138],   target: [0, 3.5, 0] },
+  arka:       { pos: [0, 28, 138],    target: [0, 3.5, 0] },
+  sag:        { pos: [165, 32, 0],    target: [0, 3.5, 0] },
+  sol:        { pos: [-165, 32, 0],   target: [0, 3.5, 0] },
+  plan:       { pos: [0, 195, -0.5],  target: [0, 0, 0] },
 };
 
 // ============================================================
-// 8. 3D PROJECTED SHOP LABELS (1..14)
+// 8. 3D PROJECTED LABELS (Block Banners + Shop Numbers)
 // ============================================================
 const labelsLayer = document.getElementById("labels-layer");
 const labelEls = new Map();
+const bannerEls = new Map();
 const _proj = new THREE.Vector3();
 
-for (const [bbNo, shop] of shopRegistry.entries()) {
+for (const [bid, binfo] of blockRegistry.entries()) {
+  const el = document.createElement("div");
+  el.className = "block-banner";
+  el.textContent = `${binfo.cfg.name} (${binfo.cfg.shops.length} B.B.)`;
+  el.addEventListener("click", (e) => { e.stopPropagation(); focusBlock(bid); });
+  labelsLayer.appendChild(el);
+  bannerEls.set(bid, el);
+}
+
+for (const [uid, shop] of shopRegistry.entries()) {
   const el = document.createElement("div");
   el.className = "shop-label";
-  el.textContent = `${bbNo}`;
-  el.title = `${bbNo}. NOLU B.B. (Dükkan)`;
-  el.addEventListener("click", (e) => {
-    e.stopPropagation();
-    selectShop(bbNo);
-  });
+  el.textContent = `${shop.bbNo}`;
+  el.title = `${shop.blockName} – ${shop.bbNo}. NOLU B.B.`;
+  el.addEventListener("click", (e) => { e.stopPropagation(); selectShop(uid); });
   labelsLayer.appendChild(el);
-  labelEls.set(bbNo, el);
+  labelEls.set(uid, el);
 }
 
 function updateLabels() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  for (const [bbNo, shop] of shopRegistry.entries()) {
-    const el = labelEls.get(bbNo);
-    if (!state.showLabels || state.walkinMode) {
-      el.style.display = "none";
-      continue;
-    }
-    _proj.copy(shop.labelWorldPos).project(camera);
-    if (_proj.z > 1) {
-      el.style.display = "none";
-      continue;
-    }
-    const sx = (_proj.x * 0.5 + 0.5) * w;
-    const sy = (-_proj.y * 0.5 + 0.5) * h;
-    if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) {
-      el.style.display = "none";
-      continue;
-    }
+  const w = window.innerWidth, h = window.innerHeight;
+  const camDist = camera.position.distanceTo(controls.target);
+  const showBanners = state.showLabels && !state.walkinMode && !state.selectedUid;
+  const showShopNums = state.showLabels && !state.walkinMode && (state.activeBlockId !== "ALL" || camDist < 115);
+
+  for (const [bid, binfo] of blockRegistry.entries()) {
+    const el = bannerEls.get(bid);
+    if (!showBanners) { el.style.display = "none"; continue; }
+    _proj.copy(binfo.bannerWorldPos).project(camera);
+    if (_proj.z > 1) { el.style.display = "none"; continue; }
+    const sx = (_proj.x * 0.5 + 0.5) * w, sy = (-_proj.y * 0.5 + 0.5) * h;
+    if (sx < -60 || sx > w + 60 || sy < -40 || sy > h + 40) { el.style.display = "none"; continue; }
     el.style.display = "block";
     el.style.left = `${sx.toFixed(1)}px`;
     el.style.top = `${sy.toFixed(1)}px`;
-    el.classList.toggle("selected", state.selectedBb === bbNo);
+  }
+
+  for (const [uid, shop] of shopRegistry.entries()) {
+    const el = labelEls.get(uid);
+    const inActiveBlock = state.activeBlockId === "ALL" || state.activeBlockId === shop.blockId;
+    if (!showShopNums || !inActiveBlock) { el.style.display = "none"; continue; }
+    _proj.copy(shop.labelWorldPos).project(camera);
+    if (_proj.z > 1) { el.style.display = "none"; continue; }
+    const sx = (_proj.x * 0.5 + 0.5) * w, sy = (-_proj.y * 0.5 + 0.5) * h;
+    if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) { el.style.display = "none"; continue; }
+    el.style.display = "block";
+    el.style.left = `${sx.toFixed(1)}px`;
+    el.style.top = `${sy.toFixed(1)}px`;
+    el.classList.toggle("selected", state.selectedUid === uid);
   }
 }
 
 // ============================================================
-// 9. SHOP SELECTION, INTERIOR / EXTERIOR & VISIBILITY SYNC
+// 9. BLOCK SELECTOR, SHOP SELECTION & VISIBILITY SYNC
 // ============================================================
 const shopCard = document.getElementById("shop-card");
 const hintPill = document.getElementById("hint-pill");
 const btnInterior = document.getElementById("sc-interior");
 const btnWalkin = document.getElementById("sc-walkin");
+const frontGrid = document.getElementById("shop-grid-front");
+const backGrid = document.getElementById("shop-grid-back");
+
+function renderShopChipsForBlock(blockId) {
+  const bid = blockId === "ALL" ? "777-A" : blockId;
+  const binfo = blockRegistry.get(bid);
+  if (!binfo) return;
+  const cfg = binfo.cfg;
+  document.getElementById("shop-sec-label").textContent = `Dükkan Seç (${cfg.name})`;
+  frontGrid.innerHTML = "";
+  backGrid.innerHTML = "";
+
+  const fronts = cfg.shops.filter((s) => s.row === "front" || s.row === "hall");
+  const backs  = cfg.shops.filter((s) => s.row === "back");
+
+  document.getElementById("cap-front").textContent = cfg.isSpecialHall ? "Kuzey & Büyük Hol" : (cfg.rotationY ? "Batı Cephe" : "Ön Sıra (A Aksı)");
+  document.getElementById("cap-back").textContent = cfg.isSpecialHall ? "Güney" : (cfg.rotationY ? "Doğu Cephe" : "Arka Sıra (C Aksı)");
+
+  for (const s of fronts) {
+    const b = document.createElement("button");
+    b.className = "shop-chip"; b.dataset.uid = s.uid; b.textContent = String(s.bbNo);
+    b.addEventListener("click", () => selectShop(s.uid));
+    frontGrid.appendChild(b);
+  }
+  for (const s of backs) {
+    const b = document.createElement("button");
+    b.className = "shop-chip"; b.dataset.uid = s.uid; b.textContent = String(s.bbNo);
+    b.addEventListener("click", () => selectShop(s.uid));
+    backGrid.appendChild(b);
+  }
+}
+
+function focusBlock(blockId) {
+  state.activeBlockId = blockId;
+  document.querySelectorAll("[data-block]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.block === blockId)
+  );
+  renderShopChipsForBlock(blockId);
+  if (blockId === "ALL") {
+    clearSelection(true);
+    return;
+  }
+  state.selectedUid = null;
+  state.interiorMode = false;
+  state.walkinMode = false;
+  shopCard.classList.remove("visible");
+  hintPill.classList.remove("hidden");
+  const binfo = blockRegistry.get(blockId);
+  if (binfo) {
+    const ov = binfo.cfg.cameraOverview;
+    flyTo(ov.pos, ov.target);
+  }
+  syncVisibility();
+}
 
 function syncVisibility() {
   for (const tg of allTrussGroups) tg.visible = !state.hideTruss;
   for (const mg of allMezzGroups) mg.visible = state.showMezz;
   siteGroup.visible = state.showSite;
 
-  for (const [bbNo, shop] of shopRegistry.entries()) {
-    const isSel = state.selectedBb === bbNo;
+  for (const [uid, shop] of shopRegistry.entries()) {
+    const isSel = state.selectedUid === uid;
     shop.hlGroup.visible = isSel && !state.walkinMode;
     shop.roofGroup.visible = !state.hideAllRoof && !(isSel && state.interiorMode && !state.walkinMode);
     shop.targetDoorOpen = (state.openAllDoors || (isSel && (state.interiorMode || state.walkinMode))) ? 1 : 0;
   }
 
   document.querySelectorAll(".shop-chip").forEach((c) => {
-    c.classList.toggle("selected", Number(c.dataset.bb) === state.selectedBb);
+    c.classList.toggle("selected", c.dataset.uid === state.selectedUid);
   });
 
   btnInterior.textContent = state.interiorMode ? "Dış Görünüm" : "İç Görünüm";
@@ -943,14 +1245,21 @@ function syncVisibility() {
   requestRender();
 }
 
-function selectShop(bbNo, enterInterior = false) {
-  const shop = shopRegistry.get(bbNo);
+function selectShop(uid, enterInterior = false) {
+  const shop = shopRegistry.get(uid);
   if (!shop) return;
-  state.selectedBb = bbNo;
+  if (state.activeBlockId !== shop.blockId) {
+    state.activeBlockId = shop.blockId;
+    document.querySelectorAll("[data-block]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.block === shop.blockId)
+    );
+    renderShopChipsForBlock(shop.blockId);
+  }
+  state.selectedUid = uid;
   state.interiorMode = enterInterior;
   state.walkinMode = false;
 
-  document.getElementById("sc-title").textContent = `${shop.bbNo}. NOLU B.B. (Dükkan)`;
+  document.getElementById("sc-title").textContent = `${shop.bbNo}. NOLU B.B. (${shop.isHall ? "Büyük Hol" : "Dükkan"})`;
   document.getElementById("sc-side").textContent = shop.rowLabel;
   document.getElementById("sc-ground").textContent = `${shop.groundArea.toFixed(2).replace(".", ",")} m²`;
   document.getElementById("sc-mezz").textContent = `${shop.mezzArea.toFixed(2).replace(".", ",")} m²`;
@@ -963,73 +1272,67 @@ function selectShop(bbNo, enterInterior = false) {
   shopCard.classList.add("visible");
   hintPill.classList.add("hidden");
 
-  if (enterInterior) {
-    flyToShopInterior(shop);
-  } else {
-    flyToShopExterior(shop);
-  }
+  if (enterInterior) flyToShopInterior(shop);
+  else flyToShopExterior(shop);
   syncVisibility();
 }
 
 function flyToShopExterior(shop) {
   const s = shop.side;
-  flyTo(
-    [shop.cx + 7.5, 8.2, shop.facadeZ + s * 16.5],
-    [shop.cx, 3.6, s * 8.5]
-  );
+  const dist = shop.isHall ? 24 : 16.5;
+  const p = shop.toWorld(shop.cx + 7.5, shop.isHall ? 11.5 : 8.2, shop.facadeZ + s * dist);
+  const t = shop.toWorld(shop.cx, 3.6, shop.isHall ? 0 : s * 8.5);
+  flyTo([p.x, p.y, p.z], [t.x, t.y, t.z]);
 }
 
 function flyToShopInterior(shop) {
   const s = shop.side;
-  // Elevated cutaway looking right into the open shop, mezzanine (+3.80), stairs & WC
-  flyTo(
-    [shop.cx - shop.stairDir * 2.4, 14.2, shop.facadeZ + s * 7.5],
-    [shop.cx, 2.2, s * 5.2]
-  );
+  const p = shop.toWorld(shop.cx - shop.stairDir * 2.4, shop.isHall ? 20.0 : 14.2, shop.facadeZ + s * (shop.isHall ? 12.0 : 7.5));
+  const t = shop.toWorld(shop.cx, 2.2, shop.isHall ? 0 : s * 5.2);
+  flyTo([p.x, p.y, p.z], [t.x, t.y, t.z]);
 }
 
 function flyToShopWalkin(shop) {
   const s = shop.side;
-  // Standing right inside the open sectional door looking toward mezzanine, 22-step stair & WC
-  flyTo(
-    [shop.cx - shop.stairDir * 1.9, 2.35, s * 15.0],
-    [shop.cx + shop.stairDir * 0.6, 2.55, s * 2.6]
-  );
+  const p = shop.toWorld(shop.cx - shop.stairDir * 1.9, 2.35, s * (shop.halfW - 2.25));
+  const t = shop.toWorld(shop.cx + shop.stairDir * 0.6, 2.55, shop.isHall ? 0 : s * 2.6);
+  flyTo([p.x, p.y, p.z], [t.x, t.y, t.z]);
 }
 
 function clearSelection(flyOverview = true) {
-  state.selectedBb = null;
+  state.selectedUid = null;
   state.interiorMode = false;
   state.walkinMode = false;
   shopCard.classList.remove("visible");
   hintPill.classList.remove("hidden");
-  syncVisibility();
   if (flyOverview) {
+    state.activeBlockId = "ALL";
+    document.querySelectorAll("[data-block]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.block === "ALL")
+    );
     const p = PRESETS.perspektif;
     flyTo(p.pos, p.target);
     document.querySelectorAll("[data-view]").forEach((b) =>
       b.classList.toggle("active", b.dataset.view === "perspektif")
     );
   }
+  syncVisibility();
 }
 
 // ============================================================
 // 10. UI WIRING & RAYCAST CLICK/TAP
 // ============================================================
-const frontGrid = document.getElementById("shop-grid-front");
-const backGrid = document.getElementById("shop-grid-back");
-for (let n = 1; n <= 7; n++) {
-  const b = document.createElement("button");
-  b.className = "shop-chip"; b.dataset.bb = String(n); b.textContent = String(n);
-  b.addEventListener("click", () => selectShop(n));
-  frontGrid.appendChild(b);
+const blockGrid = document.getElementById("block-grid");
+for (const b of BLOCKS) {
+  const btn = document.createElement("button");
+  btn.className = "ctrl-btn";
+  btn.dataset.block = b.id;
+  btn.textContent = b.shortLabel;
+  btn.addEventListener("click", () => focusBlock(b.id));
+  blockGrid.appendChild(btn);
 }
-for (let n = 14; n >= 8; n--) {
-  const b = document.createElement("button");
-  b.className = "shop-chip"; b.dataset.bb = String(n); b.textContent = String(n);
-  b.addEventListener("click", () => selectShop(n));
-  backGrid.appendChild(b);
-}
+blockGrid.querySelector('[data-block="ALL"]').addEventListener("click", () => focusBlock("ALL"));
+renderShopChipsForBlock("777-A");
 
 const panel = document.getElementById("panel");
 const btnPanel = document.getElementById("btn-panel");
@@ -1044,8 +1347,7 @@ btnPanel.addEventListener("click", () => {
 
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const key = btn.dataset.view;
-    const p = PRESETS[key];
+    const p = PRESETS[btn.dataset.view];
     if (!p) return;
     document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
@@ -1073,8 +1375,8 @@ bindToggle("tog-site", "showSite");
 document.getElementById("sc-close").addEventListener("click", () => clearSelection(false));
 document.getElementById("sc-site").addEventListener("click", () => clearSelection(true));
 btnInterior.addEventListener("click", () => {
-  if (!state.selectedBb) return;
-  const shop = shopRegistry.get(state.selectedBb);
+  if (!state.selectedUid) return;
+  const shop = shopRegistry.get(state.selectedUid);
   state.interiorMode = !state.interiorMode;
   state.walkinMode = false;
   if (state.interiorMode) flyToShopInterior(shop);
@@ -1082,8 +1384,8 @@ btnInterior.addEventListener("click", () => {
   syncVisibility();
 });
 btnWalkin.addEventListener("click", () => {
-  if (!state.selectedBb) return;
-  const shop = shopRegistry.get(state.selectedBb);
+  if (!state.selectedUid) return;
+  const shop = shopRegistry.get(state.selectedUid);
   state.walkinMode = !state.walkinMode;
   if (state.walkinMode) {
     state.interiorMode = true;
@@ -1114,8 +1416,8 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(hitBoxes, false);
   if (hits.length > 0) {
-    const bbNo = hits[0].object.userData.bbNo;
-    if (bbNo) selectShop(bbNo);
+    const uid = hits[0].object.userData.uid;
+    if (uid) selectShop(uid);
   }
 });
 
@@ -1130,10 +1432,17 @@ window.addEventListener("resize", () => {
 });
 
 window.__BOZOK_3D__ = {
+  focusBlock,
   selectShop,
   clearSelection,
   flyTo,
   setState(patch) { Object.assign(state, patch); syncVisibility(); },
+  getShop(uid) {
+    const s = shopRegistry.get(uid);
+    if (!s) return null;
+    const p = s.toWorld(s.cx, 0, s.isHall ? 0 : s.side * (s.halfW / 2));
+    return { uid: s.uid, worldCenter: [p.x, p.y, p.z], toWorld: (x, y, z) => { const v = s.toWorld(x, y, z); return [v.x, v.y, v.z]; } };
+  },
   getStats() {
     return {
       calls: renderer.info.render.calls,
@@ -1176,8 +1485,10 @@ function tick(now) {
     if (Math.abs(diff) > 0.002) {
       shop.doorOpenRatio += diff * Math.min(1, dt * 7.5);
       const open = shop.doorOpenRatio;
-      shop.doorGroup.scale.y = Math.max(0.08, 1 - open * 0.92);
-      shop.doorGroup.position.y = open * shop.doorH * 0.92;
+      for (const d of shop.doors) {
+        d.group.scale.y = Math.max(0.08, 1 - open * 0.92);
+        d.group.position.y = open * d.doorH * 0.92;
+      }
       keepGoing = true;
       needsRender = true;
     }

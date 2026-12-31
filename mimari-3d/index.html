@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Bozok Sanayi Sitesi – A Blok 3D Model</title>
+  <title>Bozok Sanayi Sitesi – 3D Model</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M4 18L11 11L16 16L21 11L28 18V26H4Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -53,7 +53,7 @@
       border-radius: var(--radius);
       padding: 10px 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      max-width: min(360px, calc(100vw - 110px));
+      max-width: min(370px, calc(100vw - 110px));
     }
     .brand-title {
       font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2;
@@ -88,12 +88,12 @@
     .icon-btn:active { transform: scale(0.97); }
     .icon-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #e0f2fe; }
 
-    /* Right Desktop / Collapsible Control Panel */
+    /* Right Control Panel */
     .panel {
       position: fixed;
       top: calc(74px + var(--safe-top));
       right: 12px;
-      width: 262px;
+      width: 268px;
       max-height: calc(100vh - 150px - var(--safe-top) - var(--safe-bottom));
       overflow-y: auto;
       background: var(--bg-glass);
@@ -137,6 +137,10 @@
       border-color: var(--accent);
       color: #e0f2fe; font-weight: 600;
     }
+    .block-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    }
+    .block-btn-all { grid-column: span 3; }
     .shop-grid {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
     }
@@ -180,7 +184,7 @@
     .toggle-row.on .switch { background: var(--accent); }
     .toggle-row.on .switch::after { transform: translateX(15px); }
 
-    /* Selected Shop Bottom Info Card */
+    /* Selected Shop Bottom Info Card (exact approved layout) */
     .shop-card {
       position: fixed;
       left: 12px;
@@ -213,6 +217,7 @@
       font-size: 11px; color: #bae6fd; background: var(--accent-soft);
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 2px 8px; border-radius: 99px; font-weight: 600;
+      white-space: nowrap;
     }
     .shop-close {
       background: rgba(255,255,255,0.08); border: none; color: var(--text);
@@ -252,7 +257,6 @@
       background: rgba(52, 211, 153, 0.22); border-color: var(--ok); color: #d1fae5;
     }
 
-    /* Bottom Hint Pill (when no shop selected) */
     .hint-pill {
       position: fixed;
       left: 50%; bottom: calc(14px + var(--safe-bottom));
@@ -271,32 +275,44 @@
     }
     .hint-pill.hidden { opacity: 0; }
 
-    /* 3D Projected Labels Overlay */
     #labels-layer {
       position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10;
     }
     .shop-label {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.80);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 10.5px; font-weight: 700;
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0,0,0,0.28);
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: background 0.15s, border-color 0.15s;
     }
     .shop-label:hover { background: var(--accent-strong); border-color: #fff; }
     .shop-label.selected {
       background: var(--accent); color: #061c2e; border-color: #fff;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
     }
+    .block-banner {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(2, 132, 199, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9px;
+      padding: 3px 9px;
+      font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.32);
+    }
 
-    /* Info Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(6, 10, 18, 0.62);
       backdrop-filter: blur(5px);
@@ -305,7 +321,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: min(500px, 100%);
+      width: min(540px, 100%);
       max-height: 86vh; overflow-y: auto;
       background: #121720;
       border: 1px solid var(--border);
@@ -315,14 +331,13 @@
     }
     .modal h2 { margin: 0 0 4px; font-size: 17px; }
     .modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-    .spec-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .spec-table td {
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .spec-table td, .spec-table th {
       padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .spec-table td:first-child { color: var(--muted); width: 46%; }
+    .spec-table td:first-child { color: var(--muted); }
     .spec-table td:last-child { font-weight: 600; text-align: right; }
 
-    /* Mobile tweaks */
     @media (max-width: 720px) {
       .panel {
         width: min(290px, calc(100vw - 24px));
@@ -352,11 +367,11 @@
   <!-- Top Bar -->
   <div class="topbar">
     <div class="brand-card">
-      <div class="brand-title"><span class="brand-dot"></span>Bozok Sanayi Sitesi – A Blok</div>
-      <div class="brand-sub">14 Dükkan · Prefabrik Betonarme · 64,65 × 34,92 m · ZK + 1. Kat</div>
+      <div class="brand-title"><span class="brand-dot"></span>Bozok Sanayi Sitesi – 3D Model</div>
+      <div class="brand-sub">3 Fiziksel Blok · 6 Proje · 63 Dükkan · 14.126 m² İnşaat</div>
     </div>
     <div class="top-actions">
-      <button id="btn-info" class="icon-btn" title="Proje Ölçüleri">Bilgi</button>
+      <button id="btn-info" class="icon-btn" title="Site Ölçüleri">Bilgi</button>
       <button id="btn-panel" class="icon-btn active" title="Kontroller">Kontroller</button>
     </div>
   </div>
@@ -364,22 +379,29 @@
   <!-- Control Panel -->
   <aside id="panel" class="panel">
     <div class="panel-sec">
+      <div class="panel-label">Blok Seç (6 Proje / 3 Blok)</div>
+      <div class="block-grid" id="block-grid">
+        <button class="ctrl-btn block-btn-all active" data-block="ALL">Tüm Site (63 Dükkan)</button>
+      </div>
+    </div>
+
+    <div class="panel-sec">
       <div class="panel-label">Kamera Açıları</div>
       <div class="btn-grid cols-3">
         <button class="ctrl-btn active" data-view="perspektif">Perspektif</button>
-        <button class="ctrl-btn" data-view="on">Ön (A)</button>
-        <button class="ctrl-btn" data-view="arka">Arka (C)</button>
-        <button class="ctrl-btn" data-view="sag">Sağ Yan</button>
-        <button class="ctrl-btn" data-view="sol">Sol Yan</button>
+        <button class="ctrl-btn" data-view="on">Kuzey</button>
+        <button class="ctrl-btn" data-view="arka">Güney</button>
+        <button class="ctrl-btn" data-view="sag">Doğu</button>
+        <button class="ctrl-btn" data-view="sol">Batı</button>
         <button class="ctrl-btn" data-view="plan">Üst / Plan</button>
       </div>
     </div>
 
     <div class="panel-sec">
-      <div class="panel-label">Dükkan Seç (1–14 B.B.)</div>
-      <div class="shop-row-caption">Ön Sıra (A Aksı)</div>
+      <div class="panel-label" id="shop-sec-label">Dükkan Seç (Ada 777 – A Blok)</div>
+      <div class="shop-row-caption" id="cap-front">Ön Sıra (A Aksı)</div>
       <div class="shop-grid" id="shop-grid-front"></div>
-      <div class="shop-row-caption">Arka Sıra (C Aksı)</div>
+      <div class="shop-row-caption" id="cap-back">Arka Sıra (C Aksı)</div>
       <div class="shop-grid" id="shop-grid-back"></div>
     </div>
 
@@ -399,7 +421,7 @@
           <span>Seksiyonel Kapıları Aç</span><div class="switch"></div>
         </div>
         <div class="toggle-row on" id="tog-labels">
-          <span>Dükkan Numaraları</span><div class="switch"></div>
+          <span>Blok &amp; Dükkan Etiketleri</span><div class="switch"></div>
         </div>
         <div class="toggle-row on" id="tog-site">
           <span>Çevre, Yol &amp; Otopark</span><div class="switch"></div>
@@ -414,7 +436,7 @@
       <div>
         <div class="shop-card-title" id="sc-title">1. NOLU B.B. (Dükkan)</div>
       </div>
-      <span class="shop-card-badge" id="sc-side">Ön Sıra · A Aksı</span>
+      <span class="shop-card-badge" id="sc-side">777 – A Blok</span>
       <button class="shop-close" id="sc-close" title="Kapat">&times;</button>
     </div>
     <div class="shop-stats">
@@ -430,36 +452,29 @@
     </div>
   </section>
 
-  <div id="hint-pill" class="hint-pill">Döndür · Yaklaştır · İncelemek için bir dükkana tıkla</div>
+  <div id="hint-pill" class="hint-pill">Döndür · Yaklaştır · İncelemek için bir bloğa veya dükkana tıkla</div>
 
   <!-- Project Info Modal -->
   <div id="info-modal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <h2>Bozok Sanayi Sitesi – A Blok</h2>
+        <h2>Bozok Sanayi Sitesi – Genel Özet</h2>
         <button class="shop-close" id="modal-close">&times;</button>
       </div>
-      <div class="modal-sub">Mimari Proje Verileri · Çarşı Mah., Boğazlıyan / Yozgat (Ada 777, Parsel 1)</div>
+      <div class="modal-sub">Çarşı Mah., Boğazlıyan / Yozgat · Yapı Sahibi: Gökhan Coşar · Mimar Muhsin Kaya</div>
       <table class="spec-table">
-        <tr><td>Yapı Sahibi</td><td>Gökhan Coşar</td></tr>
-        <tr><td>Proje Müellifi</td><td>Mimar Muhsin Kaya (Kaya Mimarlık)</td></tr>
-        <tr><td>Taşıyıcı Sistem</td><td>Prefabrik Betonarme (50×50 cm kolon)</td></tr>
-        <tr><td>Bağımsız Bölüm</td><td>14 Dükkan (2 × 7 sırt sırta)</td></tr>
-        <tr><td>Arsa Alanı</td><td>5.766,72 m²</td></tr>
-        <tr><td>Taban (Zemin Kat) Alanı</td><td>2.257,83 m² (64,65 × 34,92 m)</td></tr>
-        <tr><td>Toplam İnşaat Alanı</td><td>2.999,78 m² (ZK + 1NK)</td></tr>
-        <tr><td>Aks Düzeni</td><td>1–8 (8,95 + 6×9,20 m) · A–A1–B–B1–C (11,75+5,50+5,50+11,75 m)</td></tr>
-        <tr><td>Zemin / Dış Zemin Kotu</td><td>+0,00 m / -0,15 m</td></tr>
-        <tr><td>1. Kat (Asma Kat) Kotu</td><td>+3,80 m (Merdiven: 22×17,27/27, Korkuluk: 110 cm)</td></tr>
-        <tr><td>Makas Altı / Oluk Kotu</td><td>+7,00 m (45×45 prefabrik oluk kirişi)</td></tr>
-        <tr><td>Çatı Mahya Kotu</td><td>+8,45 m (Çift beşik prefabrik makas, trapez sac)</td></tr>
-        <tr><td>Seksiyonel Kapılar</td><td>8,70×4,87 m (2–13. B.B.) · 8,45×4,87 m (1 &amp; 14. B.B.)</td></tr>
-        <tr><td>Üst Cephe Pencere Bandı</td><td>+5,37 – +7,17 m (P1 845/180 · P2 870/180, menfezli)</td></tr>
-        <tr><td>Otopark</td><td>24+ araçlık açılı cephe otoparkı (Vaziyet planına göre)</td></tr>
+        <tr><td>Ada 777 / Parsel 1 – A Blok</td><td>14 Dükkan · 2.257,83 / 2.999,78 m²</td></tr>
+        <tr><td>Ada 777 / Parsel 1 – B Blok</td><td>12 Dükkan · 1.928,50 / 2.561,57 m²</td></tr>
+        <tr><td>Ada 778 / Parsel 1 – A Blok</td><td>14 Dükkan · 2.220,69 / 2.950,35 m²</td></tr>
+        <tr><td>Ada 778 / Parsel 1 – B Blok</td><td>3 B.B. (921,95 m² hol) · 1.267,00 / 1.541,71 m²</td></tr>
+        <tr><td>Ada 792 / Parsel 1 – A Blok</td><td>10 Dükkan (K-G, 32,2 m) · 1.488,37 / 2.036,48 m²</td></tr>
+        <tr><td>Ada 792 / Parsel 1 – B Blok</td><td>10 Dükkan (K-G, 32,2 m) · 1.488,37 / 2.036,48 m²</td></tr>
+        <tr><td><strong>Toplam Site</strong></td><td><strong>63 B.B. · 10.650,76 m² Taban · 14.126,37 m² İnşaat</strong></td></tr>
+        <tr><td>Taşıyıcı Sistem &amp; Kotlar</td><td>Prefabrik Betonarme · +0,00 / +3,80 / +7,00 / +8,45 m</td></tr>
       </table>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
