@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { BLOCKS } from "./blocks-data.js?v=4";
+import { BLOCKS } from "./blocks-data.js?v=5";
 
 // ============================================================
 // 1. PROCEDURAL ARCHITECTURAL TEXTURES (Zero external assets)
@@ -909,78 +909,73 @@ function buildSite() {
   terrain.receiveShadow = true;
   siteGroup.add(terrain);
 
-  // Gravel/concrete parcel bases (777/1+2, 778/1+2, 792/1)
+  // Gravel/concrete parcel bases — PDF vaziyet: 792 batıda, 777 kuzeydoğuda, 778 güneydoğuda
   const parcelBoxes = [
-    { x: -24, y: groundY - 0.04, z: -28, sx: 136, sy: 0.06, sz: 44 }, // Ada 777
-    { x: -24, y: groundY - 0.04, z:  28, sx: 136, sy: 0.06, sz: 44 }, // Ada 778
-    { x:  68, y: groundY - 0.04, z:   0, sx:  40, sy: 0.06, sz: 102 }, // Ada 792
+    { x:  27.2, y: groundY - 0.04, z: -29.75, sx: 128.4, sy: 0.06, sz: 48.9 }, // Ada 777
+    { x:  26.5, y: groundY - 0.04, z:  31.75, sx: 127.0, sy: 0.06, sz: 44.9 }, // Ada 778
+    { x: -70.95, y: groundY - 0.04, z:   0.0, sx:  40.9, sy: 0.06, sz: 108.4 }, // Ada 792
   ];
   addInst(siteGroup, unitBox, MAT.gravel, parcelBoxes, false, true);
 
   // Concrete aprons around the 3 physical blocks
   const aprons = [
-    { x: -27.1, y: groundY + 0.01, z: -28.0, sx: 123.6, sy: 0.10, sz: 38.4 }, // 777 A+B
-    { x: -36.8, y: groundY + 0.01, z:  28.0, sx: 103.6, sy: 0.10, sz: 38.4 }, // 778 A+B
-    { x:  68.0, y: groundY + 0.01, z:  -0.2, sx:  35.6, sy: 0.10, sz: 95.8 }, // 792 A+B
+    { x:  26.85, y: groundY + 0.01, z: -27.80, sx: 123.7, sy: 0.10, sz: 38.5 }, // 777 A+B
+    { x:  16.38, y: groundY + 0.01, z:  31.81, sx: 104.1, sy: 0.10, sz: 38.5 }, // 778 A+B
+    { x: -70.57, y: groundY + 0.01, z:  -3.01, sx:  36.2, sy: 0.10, sz: 96.1 }, // 792 A+B
   ];
   addInst(siteGroup, unitBox, MAT.sidewalk, aprons, false, true);
 
-  // Asphalt road network (North, Middle between 777-778, South, West, Between 777/778 & 792, East of 792)
+  // Asphalt road network around the PDF layout
   const roads = [
-    { x:   2, y: groundY - 0.01, z: -56.0, sx: 214, sy: 0.06, sz: 13.0 }, // North road
-    { x: -24, y: groundY - 0.01, z:   0.0, sx: 152, sy: 0.06, sz: 14.0 }, // Middle road (777-778)
-    { x:   2, y: groundY - 0.01, z:  56.0, sx: 214, sy: 0.06, sz: 13.0 }, // South road
-    { x: -98, y: groundY - 0.01, z:   0.0, sx:  13, sy: 0.06, sz: 125.0 }, // West road
-    { x:  43, y: groundY - 0.01, z:   0.0, sx:  13, sy: 0.06, sz: 125.0 }, // Road between 777/778 & 792
-    { x:  93, y: groundY - 0.01, z:   0.0, sx:  12, sy: 0.06, sz: 125.0 }, // East road
+    { x:  -0.5, y: groundY - 0.01, z: -61.0, sx: 208, sy: 0.06, sz: 13.0 }, // North road
+    { x:  -0.5, y: groundY - 0.01, z:   2.0, sx: 208, sy: 0.06, sz: 14.0 }, // Middle road (777-778)
+    { x:  -0.5, y: groundY - 0.01, z:  61.0, sx: 208, sy: 0.06, sz: 13.0 }, // South road
+    { x: -98.2, y: groundY - 0.01, z:   0.0, sx:  13, sy: 0.06, sz: 135.0 }, // West of 792
+    { x: -43.75, y: groundY - 0.01, z:  0.0, sx:  13, sy: 0.06, sz: 135.0 }, // Between 792 and 777/778
+    { x:  97.7, y: groundY - 0.01, z:   0.0, sx:  12, sy: 0.06, sz: 135.0 }, // East of 777/778
   ];
   addInst(siteGroup, unitBox, MAT.asphalt, roads, false, true);
 
-  // Angled parking stripes along all 3 physical blocks (InstancedMesh = 1 draw call!)
+  // Angled parking stripes along all 3 physical blocks
   const stripeT = [];
   // Ada 777 North & South
-  for (const z of [-48.2, -7.8]) {
-    for (let x = -84; x <= 30; x += 4.2) {
-      stripeT.push({ x, y: groundY + 0.03, z, ry: z < -28 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
+  for (const z of [-48.6, -7.4]) {
+    for (let x = -28; x <= 82; x += 4.2) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: z < -27.8 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
     }
   }
   // Ada 778 North & South
-  for (const z of [7.8, 48.2]) {
-    for (let x = -84; x <= 11; x += 4.2) {
-      stripeT.push({ x, y: groundY + 0.03, z, ry: z < 28 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
+  for (const z of [11.4, 52.2]) {
+    for (let x = -28; x <= 62; x += 4.2) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: z < 31.8 ? -0.45 : 0.45, sx: 0.12, sy: 0.01, sz: 4.5 });
     }
   }
   // Ada 792 West & East
-  for (const x of [48.2, 87.8]) {
-    for (let z = -44; z <= 44; z += 4.4) {
-      stripeT.push({ x, y: groundY + 0.03, z, ry: x < 68 ? 1.12 : -1.12, sx: 0.12, sy: 0.01, sz: 4.2 });
+  for (const x of [-89.6, -51.4]) {
+    for (let z = -45; z <= 40; z += 4.4) {
+      stripeT.push({ x, y: groundY + 0.03, z, ry: x < -70.57 ? 1.12 : -1.12, sx: 0.12, sy: 0.01, sz: 4.2 });
     }
   }
   // Dashed road center lines
-  for (let x = -88; x <= 88; x += 8.0) {
-    stripeT.push({ x, y: groundY + 0.03, z: -56.0, sx: 3.6, sy: 0.01, sz: 0.15 });
-    stripeT.push({ x, y: groundY + 0.03, z:  56.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+  for (let x = -96; x <= 96; x += 8.0) {
+    stripeT.push({ x, y: groundY + 0.03, z: -61.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+    stripeT.push({ x, y: groundY + 0.03, z:  61.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+    stripeT.push({ x, y: groundY + 0.03, z:   2.0, sx: 3.6, sy: 0.01, sz: 0.15 });
   }
-  for (let x = -88; x <= 32; x += 8.0) {
-    stripeT.push({ x, y: groundY + 0.03, z: 0.0, sx: 3.6, sy: 0.01, sz: 0.15 });
+  for (let z = -54; z <= 54; z += 8.0) {
+    stripeT.push({ x: -98.2, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
+    stripeT.push({ x: -43.75, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
+    stripeT.push({ x:  97.7, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
   }
-  addInst(siteGroup, unitBox, MAT.paintWhite, stripeT, false, false);
-
-  // Dashed road center lines on N-S roads too
-  for (let z = -50; z <= 50; z += 8.0) {
-    stripeT.push({ x: -98.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
-    stripeT.push({ x:  43.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
-    stripeT.push({ x:  93.0, y: groundY + 0.03, z, sx: 0.15, sy: 0.01, sz: 3.6 });
-  }
-  // Subtle pedestrian crosswalks (yaya geçidi) at the central road junction
+  // Pedestrian crosswalks at the junction between 792 and 777/778, on the 777-778 road
   for (let k = -3; k <= 3; k++) {
-    stripeT.push({ x: 35.2, y: groundY + 0.03, z: k * 1.15, sx: 2.8, sy: 0.01, sz: 0.50 });
-    stripeT.push({ x: 43.0 + k * 1.15, y: groundY + 0.03, z: -7.8, sx: 0.50, sy: 0.01, sz: 2.6 });
-    stripeT.push({ x: 43.0 + k * 1.15, y: groundY + 0.03, z:  7.8, sx: 0.50, sy: 0.01, sz: 2.6 });
+    stripeT.push({ x: -51.4, y: groundY + 0.03, z: 2.0 + k * 1.15, sx: 2.8, sy: 0.01, sz: 0.50 });
+    stripeT.push({ x: -43.75 + k * 1.15, y: groundY + 0.03, z: -5.6, sx: 0.50, sy: 0.01, sz: 2.6 });
+    stripeT.push({ x: -43.75 + k * 1.15, y: groundY + 0.03, z:  9.6, sx: 0.50, sy: 0.01, sz: 2.6 });
   }
   addInst(siteGroup, unitBox, MAT.paintWhite, stripeT, false, false);
 
-  // Raised concrete curbs (bordür) framing all 3 parcels (1 InstancedMesh)
+  // Raised concrete curbs framing all 3 parcels
   const curbT = [];
   const addCurbRect = (cx, cz, sx, sz) => {
     const h = 0.16, t = 0.24, y = groundY + h / 2;
@@ -989,23 +984,23 @@ function buildSite() {
     curbT.push({ x: cx - sx / 2, y, z: cz, sx: t, sy: h, sz: sz });
     curbT.push({ x: cx + sx / 2, y, z: cz, sx: t, sy: h, sz: sz });
   };
-  addCurbRect(-24, -28, 136, 44);
-  addCurbRect(-24,  28, 136, 44);
-  addCurbRect( 68,   0,  40, 102);
+  addCurbRect( 27.2, -29.75, 128.4, 48.9);
+  addCurbRect( 26.5,  31.75, 127.0, 44.9);
+  addCurbRect(-70.95,  0.0,  40.9, 108.4);
   addInst(siteGroup, unitBox, MAT.curb, curbT, true, true);
 
-  // Sleek industrial street lamp posts along main avenues (3 InstancedMeshes total)
+  // Street lamp posts
   const poleT = [], armT = [], headT = [];
   const lamps = [
-    // Middle avenue between Ada 777 & 778 (facing into road)
-    [-76, -6.5,  1], [-44, -6.5,  1], [-12, -6.5,  1], [20, -6.5,  1],
-    [-60,  6.5, -1], [-28,  6.5, -1], [  4,  6.5, -1], [32,  6.5, -1],
-    // North & South avenues
-    [-68, -49.5, -1], [-20, -49.5, -1], [28, -49.5, -1],
-    [-68,  49.5,  1], [-20,  49.5,  1], [28,  49.5,  1],
-    // Avenue between Ada 777/778 & Ada 792 (pointing west/east)
-    [48.5, -36, 0, -1], [48.5, 0, 0, -1], [48.5, 36, 0, -1],
-    [87.5, -24, 0,  1], [87.5, 24, 0,  1],
+    // Middle avenue between Ada 777 & 778
+    [-24, -4.2,  1], [  8, -4.2,  1], [ 40, -4.2,  1], [ 68, -4.2,  1],
+    [-10,  8.2, -1], [ 22,  8.2, -1], [ 54,  8.2, -1],
+    // North & South avenues, building side
+    [-60, -54.2, -1], [-10, -54.2, -1], [ 40, -54.2, -1],
+    [-60,  54.2,  1], [-10,  54.2,  1], [ 40,  54.2,  1],
+    // Avenue between Ada 792 and Ada 777/778
+    [-38.6, -32, 0, -1], [-38.6,  2, 0, -1], [-38.6, 34, 0, -1],
+    [-49.1, -22, 0,  1], [-49.1, 22, 0,  1],
   ];
   for (const L of lamps) {
     const [lx, lz, dirZ = 0, dirX = 0] = L;
@@ -1022,12 +1017,13 @@ function buildSite() {
   addInst(siteGroup, unitBox, MAT.lampPole, armT, false, false);
   addInst(siteGroup, unitBox, MAT.lampHead, headT, false, false);
 
-  // Two-tier natural low-poly trees along parcel edges (3 InstancedMeshes total)
+  // Trees along outer parcel edges
   const trunkT = [], crownDarkT = [], crownLightT = [];
   const trees = [
-    [-90, -45, 1.05], [-90, -28, 0.92], [-90, -11, 1.10], [-90, 11, 0.95], [-90, 28, 1.08], [-90, 45, 0.98],
-    [ 36, -45, 1.00], [ 36, -11, 1.12], [ 36,  11, 0.94], [ 36, 45, 1.04],
-    [ 52, -49, 1.02], [ 68, -49, 1.14], [ 84, -49, 0.96], [ 52, 49, 0.95], [ 68, 49, 1.08], [ 84, 49, 1.00],
+    [-108.5, -42, 1.05], [-108.5, -22, 0.92], [-108.5, 0, 1.10], [-108.5, 22, 0.95], [-108.5, 42, 1.08],
+    [ 90.5, -42, 1.00], [ 90.5, -20, 1.12], [ 90.5, 22, 0.94], [ 90.5, 42, 1.04],
+    [-86, -71.5, 1.02], [-70, -71.5, 1.14], [-54, -71.5, 0.96],
+    [ 20,  71.5, 0.95], [ 46,  71.5, 1.08], [ 72,  71.5, 1.00],
   ];
   for (const [tx, tz, sc] of trees) {
     trunkT.push({ x: tx, y: groundY + 1.15 * sc, z: tz, sx: 0.22 * sc, sy: 2.3 * sc, sz: 0.22 * sc });

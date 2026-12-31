@@ -140,16 +140,16 @@ function make778BShops() {
 
 export const BLOCKS = [
   // ========================================================
-  // 1. FİZİKSEL BLOK: ADA 777 / PARSEL 1 (Kuzey, Doğu–Batı)
+  // 1. FİZİKSEL BLOK: ADA 777 / PARSEL 1 (Kuzeydoğu "B BLOK", Doğu–Batı)
   // ========================================================
   {
     id: "777-A",
     shortLabel: "777-A",
     name: "Ada 777 – A Blok",
     adaParsel: "Ada 777 / Parsel 1",
-    position: [-54.5, 0, -28.0],
+    position: [-0.96, 0, -27.80],
     rotationY: 0,
-    cameraOverview: { pos: [-54.5 + 34, 24, -28.0 - 44], target: [-54.5, 3.2, -28.0] },
+    cameraOverview: { pos: [-0.96 + 34, 24, -27.80 - 44], target: [-0.96, 3.2, -27.80] },
     parcelArea: 5766.72,
     footprintArea: 2257.83,
     totalArea: 2999.78,
@@ -174,9 +174,9 @@ export const BLOCKS = [
     shortLabel: "777-B",
     name: "Ada 777 – B Blok",
     adaParsel: "Ada 777 / Parsel 1",
-    position: [5.65, 0, -28.0], // 10 cm dilatasyon after 777-A!
+    position: [59.19, 0, -27.80], // 777-B doğusunda dilatasyon ile 777-A'ya bitişik
     rotationY: 0,
-    cameraOverview: { pos: [5.65 + 32, 24, -28.0 - 42], target: [5.65, 3.2, -28.0] },
+    cameraOverview: { pos: [59.19 + 32, 24, -27.80 - 42], target: [59.19, 3.2, -27.80] },
     parcelArea: 5766.72,
     footprintArea: 1928.50,
     totalArea: 2561.57,
@@ -198,16 +198,16 @@ export const BLOCKS = [
   },
 
   // ========================================================
-  // 2. FİZİKSEL BLOK: ADA 778 / PARSEL 1 (Güney, Doğu–Batı)
+  // 2. FİZİKSEL BLOK: ADA 778 / PARSEL 1 (Güneydoğu "C BLOK", Doğu–Batı)
   // ========================================================
   {
     id: "778-A",
     shortLabel: "778-A",
     name: "Ada 778 – A Blok",
     adaParsel: "Ada 778 / Parsel 1",
-    position: [-55.0, 0, 28.0],
+    position: [-2.07, 0, 31.81],
     rotationY: 0,
-    cameraOverview: { pos: [-55.0 + 34, 24, 28.0 + 44], target: [-55.0, 3.2, 28.0] },
+    cameraOverview: { pos: [-2.07 + 34, 24, 31.81 + 44], target: [-2.07, 3.2, 31.81] },
     parcelArea: 4756.11,
     footprintArea: 2220.69,
     totalArea: 2950.35,
@@ -232,9 +232,9 @@ export const BLOCKS = [
     shortLabel: "778-B",
     name: "Ada 778 – B Blok",
     adaParsel: "Ada 778 / Parsel 1",
-    position: [-4.68, 0, 28.0], // Joined to east of 778-A (10 cm dilatasyon)
+    position: [48.25, 0, 31.81], // Joined to east of 778-A (dilatasyon)
     rotationY: 0,
-    cameraOverview: { pos: [-4.68 + 26, 22, 28.0 + 38], target: [-4.68, 3.2, 28.0] },
+    cameraOverview: { pos: [48.25 + 26, 22, 31.81 + 38], target: [48.25, 3.2, 31.81] },
     parcelArea: 4756.11,
     footprintArea: 1267.00,
     totalArea: 1541.71,
@@ -248,16 +248,16 @@ export const BLOCKS = [
   },
 
   // ========================================================
-  // 3. FİZİKSEL BLOK: ADA 792 / PARSEL 1 (Doğu, Kuzey–Güney)
+  // 3. FİZİKSEL BLOK: ADA 792 / PARSEL 1 (Batı "A BLOK", Kuzey–Güney)
   // ========================================================
   {
     id: "792-A",
     shortLabel: "792-A",
     name: "Ada 792 – A Blok",
     adaParsel: "Ada 792 / Parsel 1",
-    position: [68.0, 0, -23.4],
+    position: [-70.57, 0, -26.19],
     rotationY: Math.PI / 2, // North-South oriented!
-    cameraOverview: { pos: [68.0 + 42, 24, -23.4 - 28], target: [68.0, 3.2, -23.4] },
+    cameraOverview: { pos: [-70.57 - 42, 24, -26.19 - 28], target: [-70.57, 3.2, -26.19] },
     parcelArea: 4123.30,
     footprintArea: 1488.37,
     totalArea: 2036.48,
@@ -282,9 +282,9 @@ export const BLOCKS = [
     shortLabel: "792-B",
     name: "Ada 792 – B Blok",
     adaParsel: "Ada 792 / Parsel 1",
-    position: [68.0, 0, 22.95], // Joined south of 792-A (10 cm dilatasyon)
+    position: [-70.57, 0, 20.16], // Joined south of 792-A (dilatasyon)
     rotationY: Math.PI / 2,
-    cameraOverview: { pos: [68.0 + 42, 24, 22.95 + 28], target: [68.0, 3.2, 22.95] },
+    cameraOverview: { pos: [-70.57 - 42, 24, 20.16 + 28], target: [-70.57, 3.2, 20.16] },
     parcelArea: 4123.30,
     footprintArea: 1488.37,
     totalArea: 2036.48,
