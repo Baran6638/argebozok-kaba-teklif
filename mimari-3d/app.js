@@ -136,7 +136,10 @@ const MAT = {
   }),
   roof: new THREE.MeshStandardMaterial({ map: texRoof, roughness: 0.42, metalness: 0.48, side: THREE.DoubleSide }),
   metalDark: new THREE.MeshStandardMaterial({ color: 0x2d343d, roughness: 0.42, metalness: 0.68 }),
-  stairTread: new THREE.MeshStandardMaterial({ color: 0x8f969e, roughness: 0.65, metalness: 0.2 }),
+  stairTread: new THREE.MeshStandardMaterial({ color: 0xe0a15b, roughness: 0.72, metalness: 0.0 }),
+  stairRiser: new THREE.MeshStandardMaterial({ color: 0xa95f32, roughness: 0.82, metalness: 0.0 }),
+  stairLanding: new THREE.MeshStandardMaterial({ color: 0xf0c48c, roughness: 0.76, metalness: 0.0 }),
+  stairFrame: new THREE.MeshStandardMaterial({ color: 0x20384f, roughness: 0.48, metalness: 0.25 }),
   wcWall: new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.45, metalness: 0.05 }),
   wcDoor: new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.5, metalness: 0.1 }),
   waterTank: new THREE.MeshStandardMaterial({ color: 0x1d70b8, roughness: 0.35, metalness: 0.1 }),
@@ -422,8 +425,7 @@ function buildBlock(cfg) {
     for (const side of [-1, 1]) { // -1 = front (A), +1 = back (C)
       const mz = side * (cfg.mezzDepth / 2);
       const edgeZ = side * cfg.mezzDepth;
-      // Mezzanine slab (+3.58 to +3.80)
-      mezzSlabT.push({ x: cx, y: k.mezz - 0.11, z: mz, sx: clearW, sy: 0.22, sz: cfg.mezzDepth - 0.15 });
+      // Mezzanine slab is created per shop below, with an opening over the stairs.
       // Support beam along A1 / B1
       mezzBeamT.push({ x: cx, y: k.mezz - 0.40, z: edgeZ, sx: clearW, sy: 0.38, sz: 0.34 });
       // 60 cm parapet wall (+3.80 to +4.40)
@@ -438,7 +440,6 @@ function buildBlock(cfg) {
       }
     }
   }
-  mezzGroup.add(buildInstanced(unitBox, MAT.mezzSlab, mezzSlabT, true, true));
   mezzGroup.add(buildInstanced(unitBox, MAT.concreteDark, mezzBeamT, true, true));
   mezzGroup.add(buildInstanced(unitBox, MAT.wallInt, parapetT, true, true));
   mezzGroup.add(buildInstanced(unitBox, MAT.metalDark, railBarT, false, false));
@@ -446,6 +447,8 @@ function buildBlock(cfg) {
 
   // --- G. Per-Shop Details (Stairs, WC, Water Tank, Sectional Doors, Upper Windows, Roof Cladding) ---
   const stairTreadT = [];
+  const stairRiserT = [];
+  const stairLandingT = [];
   const stairStringerT = [];
   const stairRailT = [];
   const wcWallT = [];
@@ -551,23 +554,121 @@ function buildBlock(cfg) {
     wcDoorT.push({ x: wcX, y: 1.05, z: wcZ + side * (wcD / 2 + 0.02), sx: 0.80, sy: 2.10, sz: 0.06 });
     tankT.push({ x: wcX, y: k.wcTop + 0.36, z: wcZ, rz: Math.PI / 2, sx: 0.36, sy: 1.15, sz: 0.36 });
 
-    // 22-step staircase leading from ground (+0.00) up to mezzanine (+3.80)
+    // Straight staircase: 22 risers (17.27 cm) × 27 cm treads, ending at +3.80 m.
+    // 21 separate treads; the 22nd riser reaches the upper landing.
     const steps = 22;
-    const run = 0.255; // 22 * 0.255 = 5.61 m horizontal run (fits cleanly beside WC!)
+    const run = 0.27;
     const riseStep = k.mezz / steps;
-    const stairStartX = dir === 1 ? (x0 + 0.60) : (x1 - 0.60);
-    for (let s = 0; s < steps; s++) {
-      const sx = stairStartX + dir * (s + 0.5) * run;
-      const sy = (s + 1) * riseStep - 0.03;
-      stairTreadT.push({ x: sx, y: sy, z: stairZ, sx: run + 0.02, sy: 0.06, sz: 0.98 });
+    const startU = 0.85 - (bw < 9 ? 0.30 : 0.0);
+    const X = (u) => dir === 1 ? x0 + u : x1 - u;
+    const runLen = (steps - 1) * run;       // 5.67 m
+    const topU = startU + runLen;
+    const endU = bw - 0.12;
+    const stairW = 1.10;
+    const openD = 1.355;                    // outer edge of stair opening
+    const treadThick = 0.055;
+
+    for (let n = 0; n < steps; n++) {
+      const u = startU + n * run;
+      const top = (n + 1) * riseStep;
+      if (n < steps - 1) {
+        stairTreadT.push({
+          x: X(u + run / 2 - 0.0125), y: top - treadThick / 2, z: stairZ,
+          sx: run + 0.025, sy: treadThick, sz: stairW
+        });
+      }
+      const low = n * riseStep;
+      const high = top - (n < steps - 1 ? treadThick : 0);
+      stairRiserT.push({
+        x: X(u + 0.02), y: (low + high) / 2, z: stairZ,
+        sx: 0.04, sy: high - low, sz: stairW
+      });
     }
-    // Inclined stringer & handrail (H = 110 cm)
-    const totalRun = steps * run;
-    const stairLen = Math.hypot(totalRun, k.mezz);
-    const stairAng = Math.atan2(k.mezz, totalRun) * dir;
-    const midStairX = stairStartX + dir * (totalRun / 2);
-    stairStringerT.push({ x: midStairX, y: k.mezz / 2 - 0.12, z: stairZ, rz: stairAng, sx: stairLen, sy: 0.20, sz: 0.96 });
-    stairRailT.push({ x: midStairX, y: k.mezz / 2 + 1.02, z: stairZ + side * 0.47, rz: stairAng, sx: stairLen, sy: 0.045, sz: 0.045 });
+
+    // Upper landing connects the final riser to the mezzanine floor.
+    stairLandingT.push({
+      x: X((topU + endU) / 2), y: k.mezz - 0.11, z: side * ((0.075 + openD) / 2),
+      sx: endU - topU, sy: 0.22, sz: openD - 0.075
+    });
+
+    // Mezzanine slab beside the stair opening.
+    const slabEndD = cfg.mezzDepth - 0.075;
+    mezzSlabT.push({
+      x: cx, y: k.mezz - 0.11, z: side * ((openD + slabEndD) / 2),
+      sx: bw - 0.24, sy: 0.22, sz: slabEndD - openD
+    });
+
+    // Close the small mezzanine gap before the first step.
+    mezzSlabT.push({
+      x: X((0.12 + startU - 0.10) / 2), y: k.mezz - 0.11, z: side * ((0.075 + openD) / 2),
+      sx: startU - 0.10 - 0.12, sy: 0.22, sz: openD - 0.075
+    });
+
+    // Two side stringers, outside the treads.
+    const pitch = riseStep / run;
+    const ang = Math.atan(pitch);
+    const noseY = (u) => riseStep + (u - startU) * pitch;
+    // Start the stringers where their lower edges clear the ground floor.
+    const strStart = startU + 0.30;
+    const strEnd = topU;
+    const strLen = (strEnd - strStart) / Math.cos(ang);
+    for (const d of [0.145, 1.315]) {
+      stairStringerT.push({
+        x: X((strStart + strEnd) / 2),
+        y: noseY((strStart + strEnd) / 2) - 0.17,
+        z: side * d, rz: dir * ang,
+        sx: strLen, sy: 0.26, sz: 0.065
+      });
+    }
+
+    // Handrail, intermediate rail and balusters on the open side (110 cm).
+    const railZ = side * 1.315;
+    const railA = startU + run * 0.5;
+    const railB = topU - run * 0.5;
+    const railMid = (railA + railB) / 2;
+    const railLen = (railB - railA) / Math.cos(ang);
+    // Step centre height: first tread centre is at riseStep.
+    const stepY = (u) => riseStep + (u - railA) * pitch;
+    stairRailT.push({
+      x: X(railMid), y: stepY(railMid) + 1.10, z: railZ, rz: dir * ang,
+      sx: railLen + 0.05, sy: 0.055, sz: 0.055
+    });
+    stairRailT.push({
+      x: X(railMid), y: stepY(railMid) + 0.55, z: railZ, rz: dir * ang,
+      sx: railLen, sy: 0.03, sz: 0.03
+    });
+    for (let n = 0; n < steps - 1; n += 2) {
+      const u = startU + (n + 0.5) * run;
+      const y0 = (n + 1) * riseStep - 0.17;
+      stairRailT.push({
+        x: X(u), y: (y0 + (n + 1) * riseStep + 1.10) / 2, z: railZ,
+        sx: 0.032, sy: (n + 1) * riseStep + 1.10 - y0, sz: 0.032
+      });
+    }
+    {
+      const y = (steps - 1) * riseStep;
+      stairRailT.push({ x: X(railB), y: y - 0.17 + 1.27 / 2, z: railZ, sx: 0.05, sy: 1.27, sz: 0.05 });
+    }
+
+    // Guard railing along the mezzanine edge of the stair opening; landing stays open.
+    const guardA = 0.30;
+    const guardB = topU;
+    const guardZ = side * (openD + 0.035);
+    for (const h of [0.55, 1.10]) {
+      stairRailT.push({
+        x: X((guardA + guardB) / 2), y: k.mezz + h, z: guardZ,
+        sx: guardB - guardA, sy: h === 1.10 ? 0.05 : 0.03, sz: 0.045,
+        guard: true
+      });
+    }
+    const guardCount = 7;
+    for (let n = 0; n <= guardCount; n++) {
+      stairRailT.push({
+        x: X(guardA + (guardB - guardA) * n / guardCount),
+        y: k.mezz + 0.55, z: guardZ, sx: 0.04, sy: 1.10, sz: 0.04,
+        guard: true
+      });
+    }
 
     // 6. Selection Highlight & Raycast HitBox
     const hlGroup = new THREE.Group();
@@ -611,9 +712,13 @@ function buildBlock(cfg) {
   root.add(buildInstanced(unitBox, MAT.concrete, spandrelT, true, true));
   root.add(buildInstanced(unitBox, MAT.aluFrame, mullionT, false, false));
   root.add(buildInstanced(cylGeo, MAT.concreteDark, ventT, false, false));
-  root.add(buildInstanced(unitBox, MAT.stairTread, stairTreadT, false, true));
-  root.add(buildInstanced(unitBox, MAT.concreteDark, stairStringerT, false, true));
-  root.add(buildInstanced(unitBox, MAT.metalDark, stairRailT, false, false));
+  mezzGroup.add(buildInstanced(unitBox, MAT.mezzSlab, mezzSlabT, true, true));
+  mezzGroup.add(buildInstanced(unitBox, MAT.stairLanding, stairLandingT, true, true));
+  root.add(buildInstanced(unitBox, MAT.stairTread, stairTreadT, true, true));
+  root.add(buildInstanced(unitBox, MAT.stairRiser, stairRiserT, false, true));
+  root.add(buildInstanced(unitBox, MAT.stairFrame, stairStringerT, true, true));
+  root.add(buildInstanced(unitBox, MAT.stairFrame, stairRailT.filter(t => !t.guard), false, false));
+  mezzGroup.add(buildInstanced(unitBox, MAT.stairFrame, stairRailT.filter(t => t.guard), false, false));
   root.add(buildInstanced(unitBox, MAT.wcWall, wcWallT, true, true));
   root.add(buildInstanced(unitBox, MAT.wcDoor, wcDoorT, false, false));
   root.add(buildInstanced(cylGeo, MAT.waterTank, tankT, false, false));
