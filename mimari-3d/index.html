@@ -350,6 +350,99 @@
       .shop-actions { grid-template-columns: 1fr 1fr; }
       .shop-actions .btn-full { grid-column: span 2; }
     }
+
+    /* Draft sales tracking */
+    .shop-card { max-height: calc(100dvh - 90px); overflow-y: auto; }
+    .sales-card { margin: 0 0 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--border); font-size: 12.5px; }
+    .sales-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sales-owner { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.08); }
+    .sales-owner-name { min-width: 0; overflow-wrap: anywhere; }
+    .sales-owner-key { color: var(--muted); }
+    .sales-badge { border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 700; }
+    .sales-badge.available { color: #a7f3d0; background: rgba(52,211,153,.14); }
+    .sales-badge.sold { color: #f3c7b7; background: rgba(204,133,108,.22); }
+    .sales-action, .sales-link { background: transparent; border: 1px solid rgba(255,255,255,.17); color: #e0f2fe; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .sales-action:hover, .sales-link:hover { background: var(--accent-soft); }
+    .sales-dialog { z-index: 70; }
+    .sales-dialog-box { width: min(400px,100%); }
+    .sales-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+    .sales-dialog-sub { font-size: 12px; color: var(--muted); }
+    .sales-description { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 0 0 14px; }
+    .sales-field-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 7px; }
+    .sales-input { width: 100%; padding: 11px 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 10px; background: #1c2430; color: var(--text); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+    .sales-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .sales-input:disabled { opacity: .45; }
+    .sales-toggle-row { display:flex; justify-content:space-between; align-items:center; padding:11px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:16px; font-size:14px; font-weight:600; background:rgba(255,255,255,.04); }
+    .sales-switch { position:relative; width:42px; height:24px; border:0; border-radius:99px; background:rgba(255,255,255,.22); cursor:pointer; transition:background .18s; }
+    .sales-switch::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:white; transition:transform .18s; }
+    .sales-switch.on { background:var(--accent-strong); }
+    .sales-switch.on::after { transform:translateX(18px); }
+    .sales-form-note { margin:12px 0 0; font-size:12px; }
+    .sales-error { color:#fca5a5; font-size:12px; margin-top:8px; }
+    .sales-error:empty { display:none; }
+    .sales-demo-note { color:var(--muted); font-size:11px; margin-top:10px; }
+    .sales-form-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+    .sales-form-actions button:disabled { opacity:.5; }
+    .modal.sales-info { width:min(760px,100%); max-height:90dvh; }
+    .sales-info-title { margin:0 0 10px; font-size:14px; }
+    .sales-filters { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+    .sales-filter { display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 5px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,.06); color:var(--text); font-size:13px; font-weight:600; cursor:pointer; transition:background .18s,border-color .18s; }
+    .sales-filter strong { min-width:23px; padding:1px 5px; border-radius:99px; background:rgba(255,255,255,.1); font-size:12px; }
+    .sales-filter.active { background:var(--accent-soft); border-color:var(--accent); color:#e0f2fe; }
+    .sales-legend { color:var(--muted); font-size:11px; margin:9px 0 10px; }
+    .sales-list { max-height:53dvh; overflow-y:auto; padding-right:3px; }
+    .sales-group { margin-bottom:11px; }
+    .sales-group-head { display:flex; justify-content:space-between; gap:8px; font-size:12px; font-weight:600; margin-bottom:5px; }
+    .sales-group-head small { color:var(--muted); font-size:10.5px; font-weight:400; }
+    .sales-grid { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; }
+    .sales-grid-item { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; padding:4px 0; border-radius:7px; cursor:pointer; line-height:1.2; }
+    .sales-grid-item strong { font-size:12px; }
+    .sales-grid-item small { font-size:8.5px; }
+    .sales-grid-item.available { background:rgba(52,211,153,.09); border:1px solid rgba(52,211,153,.25); color:#b7f0d8; }
+    .sales-grid-item.sold { background:rgba(204,133,108,.20); border:1px solid rgba(224,161,138,.38); color:#f0c8b8; }
+    .sales-show3d { width:100%; margin-top:8px; }
+    .sales-summary { margin-top:13px; border-top:1px solid var(--border); padding-top:11px; font-size:12px; color:var(--muted); }
+    .sales-summary summary { cursor:pointer; font-weight:600; }
+    .sales-summary[open] { margin-bottom:2px; }
+    .sales-summary table { margin-top:8px; }
+    .shop-label.sales-sold-label:not(.selected) { background:rgba(105,65,55,.87); border-color:rgba(240,190,170,.55); }
+    .shop-label.sales-dimmed:not(.selected) { opacity:.45; }
+    .shop-chip.sales-sold-chip:not(.selected) { background:rgba(204,133,108,.25); border-color:rgba(224,161,138,.5); color:#f0c8b8; }
+    .sales-filter-pill { display:none; position:fixed; left:12px; top:calc(78px + var(--safe-top)); z-index:22; align-items:center; gap:8px; background:var(--bg-glass-strong); border:1px solid var(--border); border-radius:12px; padding:6px; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+    .sales-filter-pill button { border:0; border-radius:8px; padding:6px 9px; font-size:12px; font-weight:600; cursor:pointer; }
+    .sales-pill-open { color:var(--text); background:transparent; }
+    .sales-pill-reset { color:var(--text); background:rgba(255,255,255,.1); }
+    .sales-draft-badge { position:fixed; right:12px; bottom:14px; z-index:18; background:var(--bg-glass-strong); border:1px solid var(--border); color:#fde68a; font-size:11px; padding:5px 9px; border-radius:8px; pointer-events:none; }
+    @media(min-width:900px) {
+      #info-modal { justify-content:flex-start; align-items:center; padding-left:16px; background:rgba(6,10,18,.08); backdrop-filter:none; }
+      .modal.sales-info { width:min(650px,calc(100vw - 32px)); }
+    }
+    @media(max-width:899px) {
+      .sales-grid { grid-template-columns:repeat(7,1fr); }
+    }
+    @media(max-width:720px) {
+      .modal.sales-info { padding:14px; }
+      .sales-filter { flex-direction:column; gap:3px; padding:7px 3px; font-size:12px; }
+      .sales-list { max-height:49dvh; }
+      .sales-filter-pill { left:auto; right:12px; top:calc(76px + var(--safe-top)); }
+      .sales-draft-badge { right:auto; left:12px; top:calc(76px + var(--safe-top)); bottom:auto; }
+      .shop-card { padding:11px 12px; }
+      .sales-action, .sales-link { padding:7px 10px; }
+    }
+
+    @media(min-width:900px) and (min-height:850px) { .sales-list { max-height:600px; } }
+    @media(max-width:720px) {
+      .sales-filter-pill { top:auto; bottom:calc(58px + var(--safe-bottom)); left:50%; right:auto; transform:translateX(-50%); }
+      #canvas-wrap:has(~ #shop-card.visible) ~ .sales-filter-pill { display:none !important; }
+      .sales-draft-badge { z-index:24; top:auto; bottom:calc(20px + var(--safe-bottom)); left:50%; right:auto; transform:translateX(-50%); }
+      #canvas-wrap:has(~ #shop-card.visible) ~ .sales-draft-badge { display:none; }
+    }
+
+    .sales-filter-pill button { white-space:nowrap; }
+    @media(max-width:720px) {
+      .sales-filter-pill { bottom:calc(48px + var(--safe-bottom)); }
+      .sales-draft-badge, #canvas-wrap:has(~ #shop-card.visible) ~ .sales-draft-badge { display:none; }
+    }
   </style>
   <script type="importmap">
     {
@@ -475,6 +568,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>

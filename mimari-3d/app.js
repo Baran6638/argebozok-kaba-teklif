@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { BLOCKS } from "./blocks-data.js?v=5";
+import { BLOCKS } from "./blocks-data.js?v=7";
 
 // ============================================================
 // 1. PROCEDURAL ARCHITECTURAL TEXTURES (Zero external assets)
@@ -1232,6 +1232,10 @@ function syncVisibility() {
     shop.targetDoorOpen = (state.openAllDoors || (isSel && (state.interiorMode || state.walkinMode))) ? 1 : 0;
   }
 
+  if (window.salesDraftReady === true) {
+    if (state.selectedUid !== sales.uid) salesResetSelection();
+    syncSalesVisuals();
+  }
   document.querySelectorAll(".shop-chip").forEach((c) => {
     c.classList.toggle("selected", c.dataset.uid === state.selectedUid);
   });
@@ -1266,6 +1270,7 @@ function selectShop(uid, enterInterior = false) {
     `<strong>Pencere:</strong> ${shop.winCode} (+5,37/+7,17) · <strong>Kotlar:</strong> +0,00 / +3,80 / +7,00 / +8,45 m`;
 
   shopCard.classList.add("visible");
+  if (window.salesDraftReady === true) salesResetSelection();
   hintPill.classList.add("hidden");
 
   if (enterInterior) flyToShopInterior(shop);
@@ -1514,3 +1519,557 @@ function tick(now) {
 
 syncVisibility();
 requestRender();
+
+
+// ============================================================
+// 12. SHOP SALES TRACKING
+// ============================================================
+const sales = {
+  ready: false, sold: new Set(), filter: "all", uid: null,
+  revealed: null, timer: null, version: 0
+};
+const soldRoof = MAT.roof.clone();
+soldRoof.color.set(0xe0a18a);
+soldRoof.metalness = 0.15;
+const remainingRoof = MAT.roof.clone();
+remainingRoof.color.set(0x9bd4b5);
+remainingRoof.metalness = 0.15;
+
+const salesSoldFloorMat = new THREE.MeshBasicMaterial({
+  color: 0xc47d66, transparent: true, opacity: 0.48, depthWrite: false
+});
+const salesRemainingFloorMat = new THREE.MeshBasicMaterial({
+  color: 0x34d399, transparent: true, opacity: 0.38, depthWrite: false
+});
+const salesFloor = new Map();
+for (const [uid, shop] of shopRegistry) {
+  const src = shop.hlGroup.children[0];
+  const m = new THREE.Mesh(src.geometry, salesSoldFloorMat);
+  m.position.copy(src.position);
+  m.position.y = 0.06;
+  m.rotation.copy(src.rotation);
+  m.visible = false;
+  m.raycast = () => {};
+  shop.root.add(m);
+  salesFloor.set(uid, m);
+}
+
+function sEl(tag, cls = "", text = "") {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function sBtn(text, cls, fn) {
+  const b = sEl("button", cls, text);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+
+const salesCard = sEl("div", "sales-card");
+document.querySelector("#shop-card .shop-actions").before(salesCard);
+
+const salesDialog = sEl("div", "modal-backdrop sales-dialog");
+const salesDialogBox = sEl("div", "modal sales-dialog-box");
+salesDialogBox.setAttribute("role", "dialog");
+salesDialogBox.setAttribute("aria-modal", "true");
+salesDialog.appendChild(salesDialogBox);
+document.body.appendChild(salesDialog);
+
+const SALES_API = "https://bozok-satis.apps.grok.bot";
+let salesToken = null;
+let salesTokenExpires = 0;
+let salesSessionExpired = false;
+let salesCancelPin = null;
+let salesBusyVersion = null;
+
+function salesClearAuth() {
+  salesToken = null;
+  salesTokenExpires = 0;
+}
+function salesHasAuth() {
+  if (salesToken && Date.now() >= salesTokenExpires) {
+    salesClearAuth();
+    salesSessionExpired = true;
+  }
+  return !!salesToken;
+}
+function salesCancelled() {
+  const e = new Error("İşlem iptal edildi.");
+  e.cancelled = true;
+  return e;
+}
+function salesDropPinPrompt() {
+  if (salesCancelPin) {
+    const cancel = salesCancelPin;
+    salesCancelPin = null;
+    cancel();
+  }
+}
+
+async function salesApi(path, body, authenticated = false) {
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  const usedToken = authenticated ? salesToken : null;
+  if (authenticated) headers["Authorization"] = "Bearer " + usedToken;
+  let r;
+  try {
+    r = await fetch(SALES_API + path, body ? {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      cache: "no-store"
+    } : { cache: "no-store" });
+  } catch {
+    throw new Error("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.");
+  }
+  let data = null;
+  try { data = await r.json(); } catch { /* yanıt JSON olmayabilir */ }
+  if (!r.ok) {
+    let message = "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
+    if (r.status === 429) {
+      message = "Çok fazla hatalı PIN denemesi yapıldı. Lütfen 15 dakika sonra tekrar deneyin.";
+    } else if (path === "/api/unlock" && (r.status === 403 || r.status === 401)) {
+      message = "PIN kodu hatalı. Lütfen tekrar deneyin.";
+    } else if (authenticated && (r.status === 403 || r.status === 401)) {
+      message = "Oturumunuzun süresi doldu. Lütfen yönetici PIN kodunu tekrar girin.";
+      if (salesToken === usedToken) {
+        salesClearAuth();
+        salesSessionExpired = true;
+      }
+    } else if (r.status < 500 && data && typeof data.error === "string") {
+      message = data.error;
+    }
+    const error = new Error(message);
+    error.status = r.status;
+    throw error;
+  }
+  if (data === null) throw new Error("Sunucudan geçersiz yanıt alındı. Lütfen tekrar deneyin.");
+  return data;
+}
+
+function salesClearTimer() {
+  if (sales.timer) clearTimeout(sales.timer);
+  sales.timer = null;
+}
+function salesCloseDialog() {
+  sales.version++;
+  salesDropPinPrompt();
+  salesDialog.classList.remove("open");
+  salesDialogBox.replaceChildren();
+}
+function salesMask() {
+  salesClearTimer();
+  sales.revealed = null;
+  sales.version++;
+  renderSalesCard();
+}
+function salesResetSelection() {
+  salesClearTimer();
+  sales.revealed = null;
+  sales.uid = state.selectedUid;
+  salesCloseDialog();
+  renderSalesCard();
+}
+
+function salesDialogHead(title, uid) {
+  sales.version++;
+  salesDropPinPrompt();
+  salesDialogBox.replaceChildren();
+  const head = sEl("div", "sales-dialog-head");
+  const wrapTitle = sEl("div");
+  wrapTitle.appendChild(sEl("h2", "", title));
+  const sh = shopRegistry.get(uid);
+  wrapTitle.appendChild(sEl("div", "sales-dialog-sub", sh.blockName + " · " + sh.bbNo + ". NOLU B.B."));
+  head.appendChild(wrapTitle);
+  const close = sBtn("×", "shop-close", salesCloseDialog);
+  close.setAttribute("aria-label", "Kapat");
+  head.appendChild(close);
+  salesDialogBox.appendChild(head);
+  salesDialog.classList.add("open");
+}
+
+function salesFormActions(form, saveText) {
+  const actions = sEl("div", "sales-form-actions");
+  const save = sEl("button", "btn-primary", saveText);
+  save.type = "submit";
+  actions.append(sBtn("Vazgeç", "btn-secondary", salesCloseDialog), save);
+  form.appendChild(actions);
+  return save;
+}
+
+function salesAskPin(uid, purpose) {
+  return new Promise((resolve, reject) => {
+    salesDialogHead(purpose === "reveal" ? "Sahibini Göster" : "Yönetici Doğrulaması", uid);
+    let done = false;
+    salesCancelPin = () => {
+      if (done) return;
+      done = true;
+      reject(salesCancelled());
+    };
+    const form = sEl("form");
+    form.appendChild(sEl("p", "sales-description", salesSessionExpired
+      ? "Oturumunuzun süresi doldu. Devam etmek için yönetici PIN kodunu tekrar girin."
+      : purpose === "reveal" ? "Dükkan sahibinin adını görmek için yönetici PIN kodunu girin." :
+      "Satış bilgisini kaydetmek veya düzenlemek için yönetici PIN kodunu girin."));
+    const label = sEl("label", "sales-field-label", "Yönetici PIN");
+    label.htmlFor = "sales-pin";
+    const input = sEl("input", "sales-input");
+    input.type = "password";
+    input.id = "sales-pin";
+    input.autocomplete = "off";
+    input.inputMode = "numeric";
+    input.required = true;
+    input.placeholder = "PIN kodu";
+    const err = sEl("div", "sales-error");
+    err.setAttribute("role", "alert");
+    form.append(label, input, err);
+    const save = salesFormActions(form, purpose === "reveal" ? "Göster" : "Devam Et");
+    salesDialogBox.appendChild(form);
+    input.focus();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (save.disabled || done) return;
+      save.disabled = true;
+      err.textContent = "";
+      const pin = input.value;
+      try {
+        const data = await salesApi("/api/unlock", { pin });
+        if (done) return;
+        if (!data || data.ok !== true || typeof data.token !== "string" || !data.token) {
+          throw new Error("Yönetici doğrulaması tamamlanamadı. Lütfen tekrar deneyin.");
+        }
+        const ttl = Number(data.expiresIn);
+        salesToken = data.token;
+        salesTokenExpires = Date.now() + (Number.isFinite(ttl) && ttl > 0 ? ttl : 900) * 1000;
+        salesSessionExpired = false;
+        input.value = "";
+        done = true;
+        salesCancelPin = null;
+        resolve();
+      } catch (ex) {
+        if (done) return;
+        err.textContent = ex.message;
+        save.disabled = false;
+        input.select();
+      }
+    });
+  });
+}
+
+async function salesAuthRequest(uid, purpose, path, body, tracker) {
+  while (true) {
+    if (tracker.v !== sales.version) throw salesCancelled();
+    if (!salesHasAuth()) {
+      await salesAskPin(uid, purpose);
+      tracker.v = sales.version;
+      if (tracker.restore) {
+        salesDialogHead(tracker.restore.data.sold ? "Satış Bilgisini Düzenle" : "Satıldı olarak işaretle", uid);
+        tracker.v = sales.version;
+        salesDialogBox.appendChild(tracker.restore.form);
+      }
+    }
+    try {
+      const result = await salesApi(path, body, true);
+      if (path !== "/api/save" && tracker.v !== sales.version) throw salesCancelled();
+      return result;
+    } catch (ex) {
+      if (tracker.v !== sales.version) throw salesCancelled();
+      if (ex.status === 403 || ex.status === 401) {
+        salesSessionExpired = true;
+        continue;
+      }
+      throw ex;
+    }
+  }
+}
+
+async function salesStart(uid, purpose) {
+  if (salesBusyVersion !== null && salesBusyVersion.v === sales.version) return;
+  const tracker = { v: sales.version, restore: null };
+  salesBusyVersion = tracker;
+  try {
+    const data = await salesAuthRequest(uid, purpose, "/api/private", { shopId: uid }, tracker);
+    if (tracker.v !== sales.version) return;
+    if (purpose === "reveal") {
+      salesCloseDialog();
+      sales.revealed = { uid, buyer: data.buyer };
+      renderSalesCard();
+      salesClearTimer();
+      sales.timer = setTimeout(salesMask, 30000);
+    } else {
+      salesOpenForm(uid, data);
+    }
+  } catch (ex) {
+    if (ex.cancelled || tracker.v !== sales.version) return;
+    salesDialogHead(purpose === "reveal" ? "Sahibini Göster" : "Yönetici Doğrulaması", uid);
+    const err = sEl("div", "sales-error", ex.message);
+    err.setAttribute("role", "alert");
+    salesDialogBox.append(err, sBtn("Kapat", "btn-secondary", salesCloseDialog));
+  } finally {
+    if (salesBusyVersion === tracker) salesBusyVersion = null;
+  }
+}
+
+function salesOpenForm(uid, data) {
+  salesDialogHead(data.sold ? "Satış Bilgisini Düzenle" : "Satıldı olarak işaretle", uid);
+  const form = sEl("form");
+  let isSold = true;
+
+  const row = sEl("div", "sales-toggle-row");
+  row.appendChild(sEl("span", "", "Satıldı"));
+  const toggle = sBtn("", "sales-switch", () => { isSold = !isSold; update(); });
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-label", "Satıldı");
+  toggle.id = "sales-toggle";
+  row.appendChild(toggle);
+
+  const label = sEl("label", "sales-field-label", "Alıcı adı");
+  label.htmlFor = "sales-buyer";
+  const buyer = sEl("input", "sales-input");
+  buyer.id = "sales-buyer";
+  buyer.type = "text";
+  buyer.maxLength = 100;
+  buyer.autocomplete = "off";
+  buyer.placeholder = "Ad soyad veya firma adı";
+  buyer.value = data.buyer || "";
+
+  const note = sEl("p", "sales-description sales-form-note");
+  const err = sEl("div", "sales-error");
+  err.setAttribute("role", "alert");
+  form.append(row, label, buyer, note, err);
+  const save = salesFormActions(form, "Kaydet");
+
+  function update() {
+    toggle.setAttribute("aria-checked", String(isSold));
+    toggle.classList.toggle("on", isSold);
+    buyer.disabled = !isSold;
+    buyer.required = isSold;
+    note.textContent = isSold
+      ? "Kaydettikten sonra alıcının adı **** olarak gizlenir. Bu bilgiyi daha sonra düzenleyebilirsiniz."
+      : "Kaydederseniz dükkan tekrar satılık olarak görünür ve alıcı kaydı silinir.";
+  }
+  update();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = buyer.value.trim();
+    if (isSold && !name) {
+      err.textContent = "Alıcı adını girin.";
+      buyer.focus();
+      return;
+    }
+    if (save.disabled) return;
+    save.disabled = true;
+    err.textContent = "";
+    const tracker = { v: sales.version, restore: { uid, data, form } };
+    try {
+      const body = isSold ? { shopId: uid, sold: true, buyer: name } : { shopId: uid, sold: false };
+      const result = await salesAuthRequest(uid, "edit", "/api/save", body, tracker);
+      applySales(result);
+      if (tracker.v === sales.version) {
+        salesCloseDialog();
+        salesMask();
+      }
+    } catch (ex) {
+      save.disabled = false;
+      if (ex.cancelled || tracker.v !== sales.version) return;
+      err.textContent = ex.message;
+    }
+  });
+  salesDialogBox.appendChild(form);
+  buyer.focus();
+}
+
+function renderSalesCard() {
+  salesCard.replaceChildren();
+  const uid = state.selectedUid;
+  if (!uid || !sales.ready) return;
+  const row = sEl("div", "sales-line");
+  if (!sales.sold.has(uid)) {
+    row.appendChild(sEl("span", "sales-badge available", "Satılık"));
+    const b = sBtn("Satıldı olarak işaretle", "sales-action", () => salesStart(uid, "edit"));
+    b.id = "sales-mark";
+    row.appendChild(b);
+    salesCard.appendChild(row);
+    return;
+  }
+
+  row.appendChild(sEl("span", "sales-badge sold", "Satıldı"));
+  const edit = sBtn("Düzenle", "sales-action", () => {
+    salesMask();
+    salesStart(uid, "edit");
+  });
+  edit.id = "sales-edit";
+  row.appendChild(edit);
+
+  const owner = sEl("div", "sales-line sales-owner");
+  const revealed = sales.revealed && sales.revealed.uid === uid;
+  const nameWrap = sEl("div", "sales-owner-name");
+  nameWrap.appendChild(sEl("span", "sales-owner-key", "Sahibi: "));
+  const name = sEl("strong", "", revealed ? sales.revealed.buyer : "****");
+  name.id = "sales-owner-name";
+  nameWrap.appendChild(name);
+  const reveal = sBtn(revealed ? "Gizle" : "Göster", "sales-link", () => {
+    if (revealed) salesMask();
+    else salesStart(uid, "reveal");
+  });
+  reveal.id = "sales-reveal";
+  owner.append(nameWrap, reveal);
+  salesCard.append(row, owner);
+}
+
+const infoBox = document.querySelector("#info-modal .modal");
+infoBox.classList.add("sales-info");
+const salesInfo = sEl("div", "sales-info-section");
+const salesFilterBar = sEl("div", "sales-filters");
+const salesList = sEl("div", "sales-list");
+salesInfo.appendChild(sEl("h3", "sales-info-title", "Dükkan Satış Durumu"));
+salesInfo.appendChild(salesFilterBar);
+salesInfo.appendChild(sEl("div", "sales-legend", "Yeşil: satılık · Kahverengi: satıldı. Ayrıntılar için bir dükkana tıklayın."));
+salesInfo.appendChild(salesList);
+const salesShow3d = sBtn("Filtreyi 3D modelde göster", "btn-primary sales-show3d", () => {
+  modal.classList.remove("open");
+  requestRender();
+});
+salesInfo.appendChild(salesShow3d);
+
+const salesSummary = sEl("details", "sales-summary");
+salesSummary.appendChild(sEl("summary", "", "Site ölçüleri ve teknik bilgiler"));
+const spec = infoBox.querySelector(".spec-table");
+spec.before(salesInfo);
+salesSummary.appendChild(spec);
+salesInfo.after(salesSummary);
+
+const salesFilterPill = sEl("div", "sales-filter-pill");
+document.body.appendChild(salesFilterPill);
+
+function salesMatches(uid) {
+  return sales.filter === "all" || (sales.filter === "sold" ? sales.sold.has(uid) : !sales.sold.has(uid));
+}
+
+function renderSalesInfo() {
+  salesFilterBar.replaceChildren();
+  salesList.replaceChildren();
+  const total = shopRegistry.size;
+  const sold = sales.sold.size;
+  const filters = [
+    ["all", "Tümü", total], ["sold", "Satılanlar", sold], ["remaining", "Kalanlar", total - sold]
+  ];
+  for (const [key, title, count] of filters) {
+    const b = sBtn("", "sales-filter" + (sales.filter === key ? " active" : ""), () => {
+      sales.filter = key;
+      renderSalesInfo();
+      syncSalesVisuals();
+    });
+    b.dataset.salesFilter = key;
+    b.setAttribute("aria-pressed", String(sales.filter === key));
+    b.append(sEl("span", "", title), sEl("strong", "", String(count)));
+    salesFilterBar.appendChild(b);
+  }
+
+  for (const b of BLOCKS) {
+    const shops = [...b.shops].filter(s => salesMatches(s.uid)).sort((a, c) => a.bbNo - c.bbNo);
+    if (!shops.length) continue;
+    const group = sEl("div", "sales-group");
+    const head = sEl("div", "sales-group-head");
+    const nSold = b.shops.filter(s => sales.sold.has(s.uid)).length;
+    head.append(sEl("span", "", b.name), sEl("small", "", nSold + " satıldı · " + (b.shops.length - nSold) + " kalan"));
+    const grid = sEl("div", "sales-grid");
+    for (const sh of shops) {
+      const isSold = sales.sold.has(sh.uid);
+      const chip = sBtn("", "sales-grid-item " + (isSold ? "sold" : "available"), () => {
+        modal.classList.remove("open");
+        selectShop(sh.uid);
+      });
+      chip.dataset.uid = sh.uid;
+      chip.title = b.name + " – " + sh.bbNo + ". NOLU B.B. – " + (isSold ? "Satıldı" : "Satılık");
+      chip.append(sEl("strong", "", String(sh.bbNo)), sEl("small", "", isSold ? "Satıldı" : "Satılık"));
+      grid.appendChild(chip);
+    }
+    group.append(head, grid);
+    salesList.appendChild(group);
+  }
+  if (!salesList.children.length) salesList.appendChild(sEl("p", "sales-description", "Bu filtreye uygun dükkan yok."));
+}
+
+function syncSalesVisuals() {
+  if (!sales.ready) return;
+  for (const [uid, shop] of shopRegistry) {
+    const isSold = sales.sold.has(uid);
+    let mat = MAT.roof;
+    if (isSold) mat = soldRoof;
+    else if (sales.filter === "remaining") mat = remainingRoof;
+    for (const mesh of shop.roofGroup.children) {
+      if (mesh.material === MAT.roof || mesh.material === soldRoof || mesh.material === remainingRoof) {
+        mesh.material = mat;
+      }
+    }
+    const floor = salesFloor.get(uid);
+    floor.visible = !shop.roofGroup.visible && (isSold || sales.filter === "remaining");
+    floor.material = isSold ? salesSoldFloorMat : salesRemainingFloorMat;
+
+    const label = labelEls.get(uid);
+    const text = String(shop.bbNo);
+    if (label.textContent !== text) label.textContent = text;
+    label.classList.toggle("sales-sold-label", isSold);
+    label.title = shop.blockName + " – " + shop.bbNo + ". NOLU B.B. – " + (isSold ? "SATILDI" : "Satılık");
+    label.classList.toggle("sales-dimmed", !salesMatches(uid));
+  }
+  document.querySelectorAll(".shop-chip").forEach(c => {
+    c.classList.toggle("sales-sold-chip", sales.sold.has(c.dataset.uid));
+  });
+
+  salesFilterPill.replaceChildren();
+  salesFilterPill.style.display = sales.filter === "all" ? "none" : "flex";
+  if (sales.filter !== "all") {
+    const count = sales.filter === "sold" ? sales.sold.size : shopRegistry.size - sales.sold.size;
+    const open = sBtn((sales.filter === "sold" ? "Satılanlar" : "Kalanlar") + " (" + count + ")", "sales-pill-open", () => document.getElementById("btn-info").click());
+    const reset = sBtn("Tümünü göster", "sales-pill-reset", () => {
+      sales.filter = "all";
+      renderSalesInfo();
+      syncSalesVisuals();
+    });
+    salesFilterPill.append(open, reset);
+  }
+  requestRender();
+}
+
+function applySales(data) {
+  if (!Array.isArray(data)) throw new Error("Satış bilgileri okunamadı.");
+  sales.sold = new Set(data.filter(s => s.sold).map(s => s.shopId));
+  sales.ready = true; window.salesDraftReady = true;
+  renderSalesCard();
+  renderSalesInfo();
+  syncSalesVisuals();
+}
+
+document.getElementById("btn-info").addEventListener("click", () => {
+  salesMask();
+  salesApi("/api/sales").then(applySales).catch(console.error);
+});
+salesDialog.addEventListener("click", e => {
+  if (e.target === salesDialog) salesCloseDialog();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") salesCloseDialog();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    salesCloseDialog();
+    salesMask();
+  }
+});
+window.addEventListener("pagehide", () => {
+  salesCloseDialog();
+  salesMask();
+  salesClearAuth();
+  salesSessionExpired = false;
+});
+
+salesApi("/api/sales").then(applySales).catch(ex => {
+  salesCard.textContent = "Satış bilgileri yüklenemedi.";
+  console.error(ex);
+});
